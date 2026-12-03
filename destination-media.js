@@ -1,27 +1,84 @@
 /* MASAR — curated destination media and verified restaurant listings.
-   Direct photo URLs below are published by the Permanent Mission of Yemen to the UN.
+   Photos: Wikimedia Commons only. Every file name below was read from a Commons search result whose
+   file name itself names the destination (no guessed names). The image URL is Commons' Special:FilePath
+   (a stable redirect to the current picture, resized); "مصدر الصورة" opens the file's Commons page, which
+   shows the photographer and the license. Destinations with no clearly-named Commons photo have NO image
+   here on purpose (the site shows "لا تتوفر صورة موثّقة") — add one from the admin panel when you have it.
+   If an image cannot be loaded (blocked host / no internet) the site retries through a public image proxy
+   and finally shows a neutral placeholder instead of a broken-image icon.
    YouTube entries are actual watch URLs; when no matching clip was confirmed, no video is assigned.
 */
 (function () {
   const D = window.MASAR_DATA;
   if (!D) return;
   const enc = (s) => encodeURIComponent(s);
-  const media = {
-    // Permanent Mission of Yemen to the UN — Photos from Yemen
-    "dar-al-hajar": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/dar_alhajar.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "old-sanaa": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_6.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "socotra-island": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_3.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "shibam": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_7.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "bab-al-yemen": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/download_4.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "detwah": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_2.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "dixam": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/socotra1.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "mukalla-corniche": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_10.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "jabal-sabir": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_14.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "ibb-terraces": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_15.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    "aden": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_12.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
-    // Wikimedia Commons — file pages provide the original contributor and license details.
-    "ibb-old-city": { image: "https://www.un.int/yemen/sites/www.un.int/files/Yemen/images_15.jpg", source: "https://www.un.int/yemen/media/photos-yemen" },
+
+  // ── Fallback for images that fail to load: 1) retry via wsrv.nl image proxy, 2) neutral placeholder ──
+  const PLACEHOLDER = "data:image/svg+xml;utf8," + enc('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#e3ebe6"/><text x="400" y="262" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="30" fill="#5b766d">الصورة غير متاحة حاليًا</text></svg>');
+  document.addEventListener("error", function (e) {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG") return;
+    const src = img.getAttribute("src") || "";
+    if (!/^https?:/i.test(src)) return;              // local files (logos, bundled images) are never touched
+    const step = +(img.dataset.mfb || 0);
+    if (step === 0 && src.indexOf("https://commons.wikimedia.org/wiki/Special:FilePath/") === 0) {
+      img.dataset.mfb = "1";
+      img.src = "https://wsrv.nl/?w=1280&output=jpg&url=" + enc(src.replace(/\?.*$/, ""));
+      return;
+    }
+    if (step < 2) { img.dataset.mfb = "2"; img.src = PLACEHOLDER; }
+  }, true);
+
+  // ── Wikimedia Commons photos: destination id -> [file names] (first = main image, the rest = gallery) ──
+  const COMMONS = {
+    "shibam": ["Shibam Wadi Hadhramaut Yemen.jpg", "Shibam, Yemen 01.jpg", "Shibam details Wadi Hadhramaut Yemen.jpg"],
+    "old-sanaa": ["Old City, Sana'a.JPG", "Old City of Sana'a-111111.jpg", "Old Sana'a, Yemen (14211436599).jpg"],
+    "marib-dam": ["Marib dam.jpg"],
+    "old-marib": ["Old Marib.JPG", "Ancient Ma'rib 01.jpg"],
+    "socotra-island": ["Dragon's Blood Tree, Socotra Island, Yemen (14495062030).jpg", "Dragon's Blood Trees, Socotra Island (12455632274).jpg", "Dragonblood tree in Socotra 2.jpg", "The beauty of Socotra Island, Yemen اليمن.jpg"],
+    "bab-al-yemen": ["Bab Al Yemen in Sana'a.JPG", "Bab al-Yaman - Yemen - Sana'a.jpg", "Bab al Yemen.jpg"],
+    "dar-al-hajar": ["Dar Al Hajar, Wadi Dhahr, Yemen (4325704846).jpg", "Dar al hajar.jpg", "Rock Palace, Yemen (12672026784).jpg"],
+    "wadi-dhahr": ["Wadi Dhar.jpg", "Dar al Hajar (دار الحجر), Wadi Dhahr - وادي ظهر (2286454687).jpg"],
+    "great-mosque-sanaa": ["Great Mosque of Sana'a1.jpg"],
+    "national-museum-sanaa": ["Sana' national museum 00.JPG"],
+    "souq-al-milh": ["Souk Al Milh, Sana, Yemen (4324865585).jpg", "Souk Al Milh, Sana, Yemen (4325078672).jpg"],
+    "bani-matar-falls": ["Bani Matar Waterfall 01.JPG", "Bani Matar Waterfall 06.JPG"],
+    "haraz-mountains": ["Haraz Mountains, Yemen (12633745063).jpg", "Haraz Mountains, Yemen (14616928081).jpg", "Manakhah, Yemen.jpg"],
+    "shibam-kawkaban": ["Shibam Kawkaban, Yemen.JPG", "Shibam from Kawkaban, Haraz Mountains, Yemen (4324900403).jpg"],
+    "saada-old-city": ["Sa'dah 02.jpg"],
+    "al-hadi-mosque": ["Al-Hadi Mosque-Portal.JPG"],
+    "thula": ["Thula, Yemen (24334962169).jpg", "Thula, Yemen (15452379067).jpg", "Thula city.JPG", "Thula fortification.jpg"],
+    "arsh-bilqis": ["Barran Temple.jpg", "Bar'an temple 1986-3.jpg", "Bar'an temple 1986-1.jpg"],
+    "awwam-temple": ["Awwam Temple.jpg"],
+    "jibla": ["Jibla, Yemen (14159866964).jpg", "Jibla, Yemen (15452313647).jpg", "Jibla, Yemen (13081427665).jpg"],
+    "ibb-old-city": ["Ibb, Yemen (4324378469).jpg", "Ibb, Yemen (4325126410).jpg"],
+    "jabal-badan": ["Ḩaysān, Jabal al‑Duqayq, Ba'dan (Ibb).jpg"],
+    "raymah-mountains": ["مدرجات زراعيه ريمه بني هتار.JPG"],
+    "zabid": ["Zabid, Yemen.jpg", "Zebid 1987.jpg"],
+    "kamaran-island": ["Kamaran Island mangrove.jpg"],
+    "qahira-castle-taiz": ["Cairo Castle Taiz,Yemen.jpg", "20-09-27 01 Al-Qahira Castle, Taiz (50393755836).jpg", "Cairo Castle GardenTaiz,Yemen.jpg"],
+    "mocha-port": ["Mokha panorama (Delcampe, anonym).jpg"],
+    "jabal-sabir": ["Taiz JABAL SABER (15173331228).jpg", "Jabal saber (15963903633).jpg", "Taiz - sabir (16296315829).jpg"],
+    "sira-fortress": ["SIRA 20150829 115048.jpg"],
+    "aidrus-mosque": ["جامع العيدروس (15983).jpg"],
+    "aden-national-museum": ["National museum of Yemen aden.jpg"],
+    "crater-market": ["مدينة كريتر عدن.jpg"],
+    "aden-tanks": ["Cisterns of Tawila Aden.jpg", "Cisterns of Tawila.jpg", "Cisterns of Tawila - صهاريج عدن - panoramio.jpg"],
+    "shabwa-ancient": ["Schabwa.jpg"],
+    "bir-ali": ["Bir Ali Beach Shabwah Yemen.jpg", "Bir Ali-Shabwah.JPG", "BirAli Crater.JPG"],
+    "wadi-doan": ["161 Vadi Doan.jpg"],
+    "mukalla-corniche": ["YEMEN MUKALLA.jpg"],
+    "seiyun-palace": ["Sultan Al Kathiri Palace Seiyun Yemen.jpg", "Sultan Al Kathiri Palace, Seiyun (2285894903).jpg", "Al Kathiri Palace Seiyun.jpg"],
+    "tarim": ["13 Tarim (10).jpg"],
+    "ghuwayzi-fort": ["حصن الغويزي.jpg"],
+    "mukalla-sultan-palace": ["Sultan al-Quaiti Palace.jpg"],
+    "hawf-reserve": ["محمية حوف المهرة.jpg"],
+    "dixam": ["Dixam plateau (6407168437).jpg", "Dragon’s blood trees, Diksam plateau, Socotra Island.jpg", "Socotra -Dixam00.JPG", "Dixam canyon (6407166887).jpg"],
+    "hoq-cave": ["Al Hoq Cave with Brahmi Greek Aramaic and other inscriptions, Socotra Yemen 01.jpg", "Hoq Cave Speleothem, Socotra Island.jpg"],
   };
+  const WIDTH = 1280;
+  const fileUrl = (f) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + enc(f.replace(/ /g, "_")) + "?width=" + WIDTH;
+  const filePage = (f) => "https://commons.wikimedia.org/wiki/File:" + enc(f.replace(/ /g, "_"));
 
   // One dedicated clip for Bab Al-Yemen, plus a real Yemen destination compilation
   // whose description explicitly lists the sites below.
@@ -35,7 +92,7 @@
     "thula-fortress", "ibb-terraces", "damt-hot-springs"
   ]);
   // Remove all bundled/demo/placeholder photos from every destination first.
-  // Only entries explicitly listed in the curated online media map below are restored.
+  // Only entries explicitly listed in the COMMONS map above are restored.
   D.destinations.forEach((d) => {
     d.image = "";
     d.gallery = [];
@@ -45,11 +102,12 @@
   D.destinations.forEach((d) => {
     const gov = D.govBySlug(d.gov);
     const query = `${d.ar} ${gov ? gov.ar : "اليمن"}`;
-    const found = media[d.id];
-    if (found) {
-      d.image = found.image;
-      d.gallery = [found.image];
-      d.imageSourceUrl = found.source;
+    const files = COMMONS[d.id];
+    if (files && files.length) {
+      d.gallery = files.map(fileUrl);
+      d.image = d.gallery[0];
+      d.imageSourceUrl = filePage(files[0]);
+      d.imageSourceUrls = files.map(filePage);
     }
     d.imageSearchUrl = `https://www.google.com/search?tbm=isch&q=${enc(query)}`;
     d.youtubeUrl = `https://www.youtube.com/results?search_query=${enc(query + " اليمن")}`;
