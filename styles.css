@@ -56,7 +56,7 @@
 @media(prefers-reduced-motion:reduce){.hero-slider>.slide.active,.hero-slider>.slide.leaving{animation:none}.slider>.slide{transition:none}html{scroll-behavior:auto}}
 
 /* ====== ماذا تريد أن تكتشف؟ (خلفية احترافية) ====== */
-.explore{position:relative;isolation:isolate;overflow:hidden;padding:6.5rem 0;color:#fff;background:linear-gradient(180deg,rgba(11,45,39,.93),rgba(23,77,67,.88)),url(assets/hero.jpg) center/cover no-repeat}
+.explore{position:relative;isolation:isolate;overflow:hidden;padding:6.5rem 0;color:#fff;background:linear-gradient(180deg,rgba(11,45,39,.93),rgba(23,77,67,.88)),url(hero.jpg) center/cover no-repeat}
 .explore::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(55% 70% at 88% 8%,rgba(215,154,85,.26),transparent 62%),radial-gradient(50% 70% at 8% 100%,rgba(44,128,107,.5),transparent 60%)}
 .explore::after{content:"";position:absolute;inset-inline:0;bottom:0;height:90px;z-index:-1;background:linear-gradient(180deg,transparent,rgba(251,250,245,.0))}
 .explore .section-title h2{color:#fff}.explore .eyebrow{color:#f0c28a}
