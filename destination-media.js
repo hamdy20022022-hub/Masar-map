@@ -13,15 +13,16 @@
   if (!D) return;
   const enc = (s) => encodeURIComponent(s);
 
-  // ── Fallback for images that fail to load: 1) retry via wsrv.nl image proxy, 2) neutral placeholder ──
+  // ── Images load through wsrv.nl; if that fails: 1) Wikimedia directly, 2) neutral placeholder ──
   const PLACEHOLDER = "data:image/svg+xml;utf8," + enc('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#e3ebe6"/><text x="400" y="262" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="30" fill="#5b766d">الصورة غير متاحة حاليًا</text></svg>');
   function fallback(img) {
     const src = img.getAttribute("src") || "";
     if (!/^https?:/i.test(src)) return;              // local files (logos, bundled images) are never touched
     const step = +(img.dataset.mfb || 0);
-    if (step === 0 && src.indexOf("https://commons.wikimedia.org/wiki/Special:FilePath/") === 0) {
+    const m = src.match(/^https:\/\/wsrv\.nl\/\?.*[?&]url=([^&]+)/);
+    if (step === 0 && m) {                            // proxy failed -> try Wikimedia directly
       img.dataset.mfb = "1";
-      img.src = "https://wsrv.nl/?w=1280&output=jpg&url=" + enc(src.replace(/\?.*$/, ""));
+      img.src = decodeURIComponent(m[1]);
       return;
     }
     if (step < 2) { img.dataset.mfb = "2"; img.src = PLACEHOLDER; }
@@ -95,7 +96,9 @@
     "hoq-cave": ["Al Hoq Cave with Brahmi Greek Aramaic and other inscriptions, Socotra Yemen 01.jpg", "Hoq Cave Speleothem, Socotra Island.jpg"],
   };
   const WIDTH = 1280;
-  const fileUrl = (f) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + enc(f.replace(/ /g, "_")) + "?width=" + WIDTH;
+  const directUrl = (f) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + enc(f.replace(/ /g, "_"));
+  // wsrv.nl is the primary host: the site owner confirmed it opens inside Yemen (Wikimedia itself is blocked there).
+  const fileUrl = (f) => "https://wsrv.nl/?w=" + WIDTH + "&output=jpg&q=82&url=" + enc(directUrl(f));
   const filePage = (f) => "https://commons.wikimedia.org/wiki/File:" + enc(f.replace(/ /g, "_"));
 
   // One dedicated clip for Bab Al-Yemen, plus a real Yemen destination compilation
