@@ -15,9 +15,7 @@
 
   // ── Fallback for images that fail to load: 1) retry via wsrv.nl image proxy, 2) neutral placeholder ──
   const PLACEHOLDER = "data:image/svg+xml;utf8," + enc('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#e3ebe6"/><text x="400" y="262" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="30" fill="#5b766d">الصورة غير متاحة حاليًا</text></svg>');
-  document.addEventListener("error", function (e) {
-    const img = e.target;
-    if (!img || img.tagName !== "IMG") return;
+  function fallback(img) {
     const src = img.getAttribute("src") || "";
     if (!/^https?:/i.test(src)) return;              // local files (logos, bundled images) are never touched
     const step = +(img.dataset.mfb || 0);
@@ -27,7 +25,27 @@
       return;
     }
     if (step < 2) { img.dataset.mfb = "2"; img.src = PLACEHOLDER; }
+  }
+  document.addEventListener("error", function (e) {
+    const img = e.target;
+    if (img && img.tagName === "IMG") fallback(img);
   }, true);
+
+  // A blocked host may never answer, so no "error" event fires and the picture just hangs.
+  // If a visible Wikimedia/proxy image is still loading after 7 s, move it on to the next fallback.
+  const loadingSince = new WeakMap();
+  setInterval(function () {
+    const vh = window.innerHeight || 800;
+    document.querySelectorAll("img").forEach(function (img) {
+      const src = img.getAttribute("src") || "";
+      if (img.complete || !/^https:\/\/(commons\.wikimedia\.org|wsrv\.nl)\//i.test(src)) { loadingSince.delete(img); return; }
+      const r = img.getBoundingClientRect();
+      if ((!r.width && !r.height) || r.bottom < -200 || r.top > vh + 200) { loadingSince.delete(img); return; }
+      const rec = loadingSince.get(img);
+      if (!rec || rec.src !== src) { loadingSince.set(img, { src: src, t: Date.now() }); return; }
+      if (Date.now() - rec.t > 7000) { loadingSince.delete(img); fallback(img); }
+    });
+  }, 1500);
 
   // ── Wikimedia Commons photos: destination id -> [file names] (first = main image, the rest = gallery) ──
   const COMMONS = {
