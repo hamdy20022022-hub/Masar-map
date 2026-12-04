@@ -16,6 +16,8 @@ const categories = [
     descAr: "مدن وقلاع ومعابد وجوامع تحكي آلاف السنين من حضارات سبأ وحمير وحضرموت.", descEn: "Cities, forts, temples and mosques spanning thousands of years." },
   { id: "leisure", ar: "ترفيهية", en: "Leisure", titleAr: "الأماكن الترفيهية", titleEn: "Leisure & entertainment", q: "متنزهات وترفيه", hero: aden,
     descAr: "كورنيشات وحدائق ومتنزهات للعائلة والأصدقاء.", descEn: "Corniches, parks and family outings." },
+  { id: "garden", ar: "حدائق", en: "Gardens", titleAr: "الحدائق والمتنزهات", titleEn: "Gardens & parks", q: "حدائق ومتنزهات", hero: waterfall,
+    descAr: "حدائق عامة ومتنزهات للعائلة والأطفال في مدن اليمن.", descEn: "Public gardens and family parks in Yemeni cities." },
   { id: "beach", ar: "شواطئ", en: "Beaches", titleAr: "الشواطئ", titleEn: "Beaches", q: "شواطئ", hero: aden,
     descAr: "أكثر من 2000 كم من السواحل على البحر الأحمر وخليج عدن وبحر العرب.", descEn: "Over 2,000 km of coast on the Red Sea, Gulf of Aden and Arabian Sea." },
   { id: "mountain", ar: "جبال", en: "Mountains", titleAr: "الجبال", titleEn: "Mountains", q: "جبال", hero: hero,
@@ -178,7 +180,7 @@ const tripTypes = [
   { emoji: "🏙", ar: "المدن والأسواق", en: "Cities & Markets", cats: ["market"] },
   { emoji: "🍽", ar: "المطاعم والمأكولات", en: "Food", cats: ["restaurant"] },
   { emoji: "🏨", ar: "الفنادق والإقامة", en: "Hotels", cats: ["hotel"] },
-  { emoji: "🎯", ar: "الأنشطة والترفيه", en: "Activities", cats: ["leisure"] },
+  { emoji: "🎯", ar: "الأنشطة والترفيه", en: "Activities", cats: ["leisure", "garden"] },
 ];
 
 

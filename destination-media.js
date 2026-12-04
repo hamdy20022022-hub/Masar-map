@@ -132,7 +132,10 @@
     { id:"rest-amoudi-mukalla", gov:"hadramawt", ar:"مطعم العمودي", en:"Al Amoudi Restaurant", address:"فوة، المكلا", phone:"+967 770 799 478", lat:14.54, lng:49.12 },
     { id:"rest-mathaq-marib", gov:"marib", ar:"مطاعم المذاق اليمني", en:"Almathaq Alyemeni", address:"مدينة مأرب، اليمن", phone:"+967 779 771 002", lat:15.46, lng:45.33 },
     { id:"rest-shaibani-marib", gov:"marib", ar:"مطاعم الشيباني سبأ", en:"Shaibani Saba'a Restaurants", address:"شارع الأربعين، مأرب", phone:"+967 6 305 111", lat:15.46, lng:45.33 },
-    { id:"rest-shabwa-socotra", gov:"socotra", ar:"سلسلة مطاعم شبوة", en:"Shabwa Restaurant Chain", address:"الفرع الجديد: شارع المجمع القضائي، تحت فندق بحر العرب؛ الفرع القديم: شارع شبوة، حديبو، سقطرى", phone:"+967 777 734 552", lat:12.65, lng:54.03 }
+    { id:"rest-shabwa-socotra", gov:"socotra", ar:"سلسلة مطاعم شبوة", en:"Shabwa Restaurant Chain", address:"الفرع الجديد: شارع المجمع القضائي، تحت فندق بحر العرب؛ الفرع القديم: شارع شبوة، حديبو، سقطرى", phone:"+967 777 734 552", lat:12.65, lng:54.03 },
+    // ذمار — الاسمان من طلب صاحب الموقع؛ لم أجد لهما عنوانًا أو رقمًا موثّقًا، فالعنوان على مستوى المدينة فقط
+    { id:"rest-hisn-dhamar", gov:"dhamar", ar:"مطعم الحصن", en:"Al-Hisn Restaurant", address:"مدينة ذمار", lat:14.5427, lng:44.4051 },
+    { id:"rest-bardais-dhamar", gov:"dhamar", ar:"مطعم بردايس", en:"Bardais Restaurant", address:"مدينة ذمار", lat:14.5427, lng:44.4051 },
   ];
   restaurants.forEach((r) => {
     if (D.destById(r.id)) return;
@@ -151,4 +154,106 @@
       mapUrl, restaurantWebsite:r.website || "", phone:r.phone || "", address:r.address
     });
   });
+  // ── حدائق ومواقع ترفيهية ──────────────────────────────────────────────────────────────────────
+  // كل مكان أدناه ورد اسمه في المصدر المذكور في حقل src (يظهر في الموقع كزر «مصدر المعلومة»).
+  // الإحداثيات (lat/lng) مكتوبة فقط حين ذكرها المصدر نفسه؛ وإلا يُترك المكان بلا إحداثيات
+  // ويُعرض على خرائط Google بالبحث عن اسمه. لا صور هنا عمدًا (لا صورة موثّقة).
+  // note = ملاحظة صادقة عن حالة المكان كما قالها المصدر (قد يكون التاريخ قديمًا).
+  const SRC = {
+    saba: "https://www.saba.ye/en/news3458226.htm",
+    hotel: "https://www.hotelinmap.com/country/ye/amusement_park/",
+    kupi: "https://www.kupi.com/en-ae/explore/yemen-republic-of/aden/fun-city-park",
+    kamasri: "https://rcdb.com/9461.htm",
+    sanaaCity: "https://rcdb.com/21279.htm",
+    elephant: "https://al-ain.com/article/coast-aden-yemen",
+    sukoon: "https://www.aljazeera.net/misc/2017/7/31/%d9%85%d8%aa%d9%86%d8%b2%d9%87-%d8%a7%d9%84%d8%b3%d9%83%d9%88%d9%86-%d9%85%d8%aa%d9%86%d9%81%d8%b3-%d8%a3%d9%87%d9%84-%d8%aa%d8%b9%d8%b2-%d8%a7%d9%84%d9%8a%d9%85%d9%86%d9%8a%d8%a9",
+    taizClub: "https://al-ain.com/article/yemen-taiz-tourist-esort",
+    hodeidah: "https://rcdb.com/14340.htm",
+    mukalla: "https://rcdb.com/23746.htm",
+    abyan: "https://www.adngad.net/news/857873",
+    lahj: "https://www.almashhad.news/476165",
+    shabwa: "https://almushahid.net/74612/"
+  };
+  const venues = [
+    // أمانة العاصمة — حدائق (المصدر: وكالة سبأ، حدائق ومتنزهات أمانة العاصمة)
+    { id:"garden-thawra-sanaa", gov:"amanat-al-asimah", category:"garden", ar:"حديقة الثورة", en:"Al-Thawra Park", address:"حي الحصبة، قرب دوّار الساعة، شارع المطار، صنعاء", src:SRC.saba,
+      desc:"من الحدائق الكبرى في أمانة العاصمة، تقع قرب دوّار الساعة في حي الحصبة على شارع المطار." },
+    { id:"garden-zoo-sanaa", gov:"amanat-al-asimah", category:"garden", ar:"حديقة الحيوان بصنعاء", en:"Sanaa Zoo", address:"شارع تعز، تقاطع الأصبحي، صنعاء", src:SRC.saba,
+      desc:"حديقة الحيوان في صنعاء، عند تقاطع الأصبحي بشارع تعز، وتُصنَّف ضمن الحدائق الكبرى في الأمانة." },
+    { id:"garden-wahda-sanaa", gov:"amanat-al-asimah", category:"garden", ar:"حديقة الوحدة", en:"Al-Wahda Garden", address:"مديرية الوحدة، شارع الجزائر، صنعاء", src:SRC.saba,
+      desc:"حديقة متوسطة المساحة في مديرية الوحدة على شارع الجزائر." },
+    { id:"garden-berlin-sanaa", gov:"amanat-al-asimah", category:"garden", ar:"حديقة برلين", en:"Berlin Garden", address:"مديرية آزال، نقم، صنعاء", src:SRC.saba,
+      desc:"حديقة في مديرية آزال بمنطقة نقم." },
+    { id:"garden-26sep-sanaa", gov:"amanat-al-asimah", category:"garden", ar:"حديقة 26 سبتمبر", en:"26 September Garden", address:"مديرية الصافية، صنعاء", src:SRC.saba,
+      desc:"حديقة في مديرية الصافية بصنعاء." },
+    // أمانة العاصمة — ترفيه
+    { id:"leisure-citypark-sanaa", gov:"amanat-al-asimah", category:"leisure", ar:"مدينة صنعاء الترفيهية (سيتي بارك)", en:"Sanaa City Park", address:"صنعاء", src:SRC.sanaaCity,
+      desc:"مدينة ملاهٍ عائلية في صنعاء تضم ألعابًا ميكانيكية." },
+    { id:"leisure-funcity-sanaa", gov:"amanat-al-asimah", category:"leisure", ar:"فن سيتي صنعاء", en:"Fun City Sanaa", address:"شارع حدة، صنعاء", lat:15.3205772, lng:44.2014007, src:SRC.hotel,
+      desc:"مدينة ألعاب ترفيهية للعائلات والأطفال على شارع حدة." },
+    { id:"leisure-watercity-shamlan", gov:"amanat-al-asimah", category:"leisure", ar:"المدينة المائية الترفيهية — شملان", en:"Water City Entertainment, Shamlan", address:"شملان، صنعاء", lat:15.4002003, lng:44.1534469, src:SRC.hotel,
+      desc:"مدينة مائية ترفيهية في منطقة شملان بصنعاء." },
+    // عدن
+    { id:"leisure-seera-aden", gov:"aden", category:"leisure", ar:"مدينة الملاهي صيرة (فن سيتي)", en:"Seera Fun City", address:"صيرة، كريتر، عدن", lat:12.7782013, lng:45.0453384, src:SRC.kupi,
+      desc:"مجمّع ترفيهي عائلي في كريتر بعدن يضم ألعابًا للأطفال وألعابًا ميكانيكية ومقاهي." },
+    { id:"leisure-kamasri-aden", gov:"aden", category:"leisure", ar:"حديقة الكمسري للألعاب", en:"Al-Kamasri Fun Park", address:"عدن", src:SRC.kamasri,
+      desc:"حديقة ألعاب في عدن." },
+    { id:"leisure-elephantbay-aden", gov:"aden", category:"leisure", ar:"منتجع خليج الفيل", en:"Elephant Bay Resort", address:"التواهي، عدن", src:SRC.elephant,
+      desc:"منتجع ساحلي في مديرية التواهي بعدن." },
+    // تعز
+    { id:"leisure-dreamland-taiz", gov:"taiz", category:"leisure", ar:"حديقة دريم لاند", en:"Dreamland Park", address:"الحوبان، تعز", lat:13.608249, lng:44.0832544, src:SRC.hotel,
+      desc:"حديقة ألعاب ترفيهية في منطقة الحوبان بتعز." },
+    { id:"garden-sukoon-taiz", gov:"taiz", category:"garden", ar:"متنزه السكون", en:"Al-Sukoon Park", address:"منطقة التربة، جنوب محافظة تعز", src:SRC.sukoon,
+      desc:"متنزه أُنشئ على منحدر صخري يطل على وادي الحنان، فيه ممرات وجسور معلّقة بين الصخور والكهوف وأشجار ومسجد صغير منحوت في الجبل ومزرعة فواكه.",
+      note:"ذكرت الجزيرة (2017) أن العمل فيه لم يكتمل." },
+    { id:"garden-taizclub-taiz", gov:"taiz", category:"garden", ar:"نادي تعز السياحي", en:"Taiz Tourist Club", address:"مدينة تعز", src:SRC.taizClub,
+      desc:"منتزه سياحي من أقدم المتنزهات في مدينة تعز.",
+      note:"أعادت السلطة المحلية افتتاحه بحسب خبر العين الإخبارية (لا يذكر الخبر تاريخًا دقيقًا لهذه الصفحة)." },
+    // إب
+    { id:"leisure-salamland-ibb", gov:"ibb", category:"leisure", ar:"حديقة السلام لاند", en:"Salam Land Park", address:"شارع الجامعة، إب", lat:13.9617791, lng:44.1761156, src:SRC.hotel,
+      desc:"حديقة ألعاب ترفيهية للعائلات في مدينة إب." },
+    // الحديدة
+    { id:"leisure-hodeidahland-hodeidah", gov:"hodeidah", category:"leisure", ar:"حديقة حديدة لاند", en:"Ores Land Park (Hodeidah Land)", address:"الحديدة", lat:14.785472, lng:42.971996, src:SRC.hodeidah,
+      desc:"حديقة ألعاب ترفيهية في مدينة الحديدة." },
+    // حضرموت
+    { id:"leisure-benhalabi-mukalla", gov:"hadramawt", category:"leisure", ar:"ملاهي بن هلابي", en:"Ben Halabi Amusement Park", address:"المكلا", lat:14.53966, lng:49.170126, src:SRC.mukalla,
+      desc:"ملاهٍ عائلية في مدينة المكلا." },
+    { id:"garden-seiyun-hadramawt", gov:"hadramawt", category:"garden", ar:"حديقة سيئون العامة", en:"Seiyun Public Garden", address:"سيئون، وادي حضرموت",
+      desc:"حديقة عامة في سيئون ورد ذكرها ضمن مشروع تأهيل الحدائق والساحات العامة في سيئون وتريم وشبام (خبر عام 2011).",
+      note:"المعلومة من خبر قديم؛ تحقق من وضع الحديقة الحالي." },
+    // أبين
+    { id:"garden-shuhada-zinjibar", gov:"abyan", category:"garden", ar:"حديقة ومنتزه ساحة الشهداء", en:"Martyrs' Square Garden & Park", address:"زنجبار، أبين", src:SRC.abyan,
+      desc:"حديقة ومنتزه عائلي في زنجبار، فيه ألعاب أطفال وصالة مكيفة للألعاب الإلكترونية وحديقة «22 مايو» المفتوحة ومساحات خضراء وحديقة مخصصة للنساء والأطفال والعائلات وبوفيهات." },
+    // لحج
+    { id:"garden-lahj-grand", gov:"lahij", category:"garden", ar:"حديقة لحج الكبرى", en:"Lahij Grand Park", address:"بين منطقتي المحلة وجلاجل، لحج (نحو 25 كم من عدن)", src:SRC.lahj,
+      desc:"مشروع ترفيهي حديث في لحج بمساحات خضراء وأماكن جلوس للعائلات ونافورة وألعاب أطفال.",
+      note:"كان المواطنون ينتظرون افتتاحها بحسب المصدر؛ تحقق من افتتاحها قبل الزيارة." },
+    // شبوة — عتق
+    { id:"garden-greenland-ataq", gov:"shabwah", category:"garden", ar:"حديقة جرين لاند", en:"Green Land Park", address:"مخطط 112، عتق، شبوة", src:SRC.shabwa,
+      desc:"إحدى ثلاث حدائق ومنتزهات أُعلن العمل في إنشائها بمدينة عتق.",
+      note:"المصدر خبر عن بدء الإنشاء؛ تحقق من الافتتاح قبل الزيارة." },
+    { id:"garden-oasis-ataq", gov:"shabwah", category:"garden", ar:"حديقة الواحة", en:"Al-Waha Park", address:"مخطط 611، عتق، شبوة", src:SRC.shabwa,
+      desc:"إحدى ثلاث حدائق ومنتزهات أُعلن العمل في إنشائها بمدينة عتق.",
+      note:"المصدر خبر عن بدء الإنشاء؛ تحقق من الافتتاح قبل الزيارة." },
+    { id:"garden-hadara-ataq", gov:"shabwah", category:"garden", ar:"منتزه شبوة الحضارة", en:"Shabwa Civilization Park", address:"مثلث النصب، وسط مدينة عتق، شبوة", src:SRC.shabwa,
+      desc:"إحدى ثلاث حدائق ومنتزهات أُعلن العمل في إنشائها بمدينة عتق، وتتوسط تقاطع الشوارع عند مثلث النصب.",
+      note:"المصدر خبر عن بدء الإنشاء؛ تحقق من الافتتاح قبل الزيارة." }
+  ];
+  venues.forEach((v) => {
+    if (D.destById(v.id)) return;
+    const q = `${v.ar}، ${v.address}`;
+    D.destinations.push({
+      id:v.id, gov:v.gov, category:v.category, ar:v.ar, en:v.en,
+      gq:q, lat:v.lat ?? null, lng:v.lng ?? null,
+      rating:0, reviews:0, image:"", gallery:[],
+      descAr:v.desc, descEn:`${v.en} — ${v.address}.`,
+      longAr:`${v.desc} العنوان: ${v.address}.${v.note ? " " + v.note : ""} يرجى التحقق من أوقات العمل والرسوم وحالة المكان قبل الزيارة.`,
+      hours:"يرجى التحقق من ساعات العمل الحالية", fee:"تحقق قبل الزيارة", bestTime:"تحقق قبل الزيارة",
+      access:"افتح الموقع على خرائط Google", address:v.address,
+      imageSearchUrl:`https://www.google.com/search?tbm=isch&q=${enc(q)}`,
+      youtubeUrl:`https://www.youtube.com/results?search_query=${enc(q)}`,
+      infoSourceUrl:v.src || ""
+    });
+  });
+
 })();
