@@ -131,6 +131,8 @@
       d.imageSourceUrls = files.map(filePage);
     }
     d.imageSearchUrl = `https://www.google.com/search?tbm=isch&q=${enc(query)}`;
+    d.bingImagesUrl = `https://www.bing.com/images/search?q=${enc(query + " اليمن")}`;
+    d.mapsPhotosUrl = `https://www.google.com/maps/search/?api=1&query=${enc(query)}`;
     d.youtubeUrl = `https://www.youtube.com/results?search_query=${enc(query + " اليمن")}`;
     if (d.id === "bab-al-yemen") d.youtubeVideoUrl = babVideo;
     else if (compilationIds.has(d.id)) d.youtubeVideoUrl = yemenCompilation;
@@ -171,6 +173,8 @@
       hours:"يرجى التحقق من ساعات العمل الحالية", fee:"بحسب الطلب",
       bestTime:"تحقق قبل الزيارة", access:"افتح موقع الفرع على خرائط Google",
       imageSearchUrl:`https://www.google.com/search?tbm=isch&q=${enc(r.ar + " " + r.address)}`,
+      bingImagesUrl:`https://www.bing.com/images/search?q=${enc(r.ar + " " + r.address)}`,
+      mapsPhotosUrl:`https://www.google.com/maps/search/?api=1&query=${enc(r.ar + " " + r.address)}`,
       youtubeUrl:`https://www.youtube.com/results?search_query=${enc(r.ar + " " + r.address)}`,
       mapUrl, restaurantWebsite:r.website || "", phone:r.phone || "", address:r.address
     });
@@ -1328,6 +1332,8 @@
       hours:"يرجى التحقق من ساعات العمل الحالية", fee:"تحقق قبل الزيارة", bestTime:"تحقق قبل الزيارة",
       access:"افتح الموقع على خرائط Google", address:v.address,
       imageSearchUrl:`https://www.google.com/search?tbm=isch&q=${enc(q)}`,
+      bingImagesUrl:`https://www.bing.com/images/search?q=${enc(q)}`,
+      mapsPhotosUrl:`https://www.google.com/maps/search/?api=1&query=${enc(q)}`,
       youtubeUrl:`https://www.youtube.com/results?search_query=${enc(q)}`,
       infoSourceUrl:v.src || ""
     });
