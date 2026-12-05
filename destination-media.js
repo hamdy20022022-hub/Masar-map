@@ -95,6 +95,80 @@
     "dixam": ["Dixam plateau (6407168437).jpg", "Dragon’s blood trees, Diksam plateau, Socotra Island.jpg", "Socotra -Dixam00.JPG", "Dixam canyon (6407166887).jpg"],
     "hoq-cave": ["Al Hoq Cave with Brahmi Greek Aramaic and other inscriptions, Socotra Yemen 01.jpg", "Hoq Cave Speleothem, Socotra Island.jpg"],
   };
+  // ── دفعة 2026-12-05: صور إضافية (تُلحق بصور الوجهة إن وُجدت، وإلا تصبح صورتها الرئيسية) ──
+  const MORE = {
+    "sanaa-military-museum": ["Sana' military museum 00.JPG", "Sana' military museum 01.JPG", "Sana' military museum 14.JPG"],
+    "list-277": ["ساحل ابين اليمن عدن.jpg"],
+    "list-569": ["Tawahi Aden 1961.jpg", "At-Tawahi, Aden, Yemen - panoramio - الدياني (6).jpg"],
+    "perim-island": ["Perim Island and coastal Yemen.jpg", "Perim and Shaikh Said Peninsula.jpg", "Perim and entire Shaikh Said Peninsula.jpg", "Perim and lighthouse 1883.jpg"],
+    "list-438": ["Perim Island and coastal Yemen.jpg", "Perim and Shaikh Said Peninsula.jpg", "Perim and entire Shaikh Said Peninsula.jpg", "Perim and lighthouse 1883.jpg"],
+    "jibla": ["Queen Arwa Mosque - Jibla.jpg", "Hurrat-ul-Malaika mosque at Jibla.JPG", "Mousoleum Hurrat-ul-Malaika Arwa.JPG", "Traditional, Jibla, Yemen (14270331924).jpg"],
+    "list-256": ["Queen Arwa Mosque - Jibla.jpg", "Hurrat-ul-Malaika mosque at Jibla.JPG", "Mousoleum Hurrat-ul-Malaika Arwa.JPG", "Traditional, Jibla, Yemen (14270331924).jpg"],
+    "list-257": ["Queen Arwa Mosque - Jibla.jpg", "Hurrat-ul-Malaika mosque at Jibla.JPG"],
+    "list-22": ["Wadi Bana Waterfall - شلال وادي بنا - panoramio.jpg", "Wadi Bana - وادي بنا - panoramio (1).jpg", "Wadi Bana - وادي بنا - panoramio (2).jpg"],
+    "list-575": ["Wadi Bana Waterfall - شلال وادي بنا - panoramio.jpg", "Wadi Bana - وادي بنا - panoramio (1).jpg", "Wadi Bana - وادي بنا - panoramio (2).jpg"],
+    "ibb-old-city": ["Ibb,Yemen.jpg", "Yemen - Ibb IMG 2929A1-1600.jpg"],
+    "zabid": ["قلعة زبيد التاريخية.jpg"],
+    "list-203": ["Al Hudaydah Market, Yemen (11042765095).jpg", "Al Hudaydah 200612 Yemen-199 (354274744).jpg"],
+    "khokha-beach": ["Tihama on the Red Sea near Khaukha, Yemen.jpg"],
+    "list-71": ["Tihama on the Red Sea near Khaukha, Yemen.jpg"],
+    "beit-alfaqih-market": ["Bayt al-Faqih market.jpg", "Bayt al-Faqih 200612 Yemen-151 (354272986).jpg", "Bayt al-Faqih 200612 Yemen-160 (354273518).jpg"],
+    "list-252": ["Bait al-Faqih.jpg", "Bayt al-Faqih market.jpg"],
+    "list-151": ["Shaharah bridge.jpg", "Shehara 02.jpg"],
+    "list-522": ["Hajarah, Haraz Mountains, Yemen.jpg", "Hajarah, Haraz Mountains, Yemen (4324651179).jpg", "Hajarah, Haraz Mountains, Yemen (4325367234).jpg"],
+    "haraz-mountains": ["Hajarah, Haraz Mountains, Yemen.jpg", "Village, Haraz, Yemen (15355738720).jpg", "Haraz 200612 Yemen-117 (353667919).jpg", "Haraz 200612 Yemen-115 (353667843).jpg", "Haraz Mountain Village, Yemen (15347778997).jpg"],
+    "list-521": ["Manakhah, Yemen.jpg", "Manakha.jpg"],
+    "list-51": ["Kawkaban, Sana'a.jpg", "Kawkaban (2886014689).jpg", "Shibam Kawkaban, Yemen.JPG"],
+    "shibam-kawkaban": ["Kawkaban, Sana'a.jpg"],
+    "baraqish": ["Barakisk flickr01.jpg"],
+    "list-132": ["Jemen Sirwah 04.JPG"],
+    "list-582": ["Jemen Sirwah 04.JPG"],
+    "hajarayn": ["Al-Hajarayn (2286587356).jpg"],
+    "list-115": ["Al-Hajarayn (2286587356).jpg"],
+    "list-59": ["Minaret Al Muhdhar Mosque Tarim Yemen.jpg", "Minaret of Al Muhdar Mosque, Tarim (تريم) (2286434547).jpg", "مسجد المحضار.jpg"],
+    "tarim": ["Minaret Al Muhdhar Mosque Tarim Yemen.jpg"],
+    "list-153": ["Haid al-Jazil.jpg"],
+    "wadi-doan": ["Haid al-Jazil.jpg"],
+    "arher-beach": ["Socotra -Ar'ar.JPG"],
+    "socotra-island": ["Socotra Rock.jpg", "Socotra 76.jpg", "Dragon's Blood Tree, Socotra Island (30133804756).jpg", "Dragon's Blood Trees, Socotra Is. (24142290504).jpg", "Dragon's Blood Tree, Socotra Island (13510116894).jpg", "Dragons Blood Tree, Socotra Island (10941931846).jpg", "Dragon's Blood Trees, Socotra Is, Yemen (14701715903).jpg"],
+    "list-562": ["Ataq City, Shabwah = مدينة عتق شبوة.jpg"],
+    "amran-old-city": ["Amran 02.jpg"],
+    "hababa-amran": ["Hababa, Haraz Mountains, Yemen (4324877203).jpg"],
+    "list-105": ["Lahij, Yemen - panoramio.jpg", "Lahej mid-1930s.jpg"],
+    "list-45": ["Khor al-Mukalla.jpg", "خور المكلا.jpg"],
+    "list-555": ["Khor al-Mukalla.jpg", "Mukalla port Yemen.jpg", "YEMEN MUKALLA.jpg", "Йемен Город Эль-Мукала Площадь в Старом Городе Эль-Мукаллы Тогровля хлебом поздно вечером.JPG"],
+    "mukalla-corniche": ["Mukalla port Yemen.jpg"],
+    "list-119": ["Hadramout-Hami-motaz2.jpg"],
+    "seiyun-palace": ["Sultan Al Kathiri Palace, Seiyun (2286686758).jpg", "Sultan Al Kathiri Palace, Seiyun (2286678026).jpg", "Sultan Al Kathiri Palace, Seiyun (2286697344).jpg"],
+    "list-57": ["Sultan Al Kathiri Palace, Seiyun (2286686758).jpg", "Sultan Al Kathiri Palace, Seiyun (2286678026).jpg", "Sultan Al Kathiri Palace, Seiyun (2286697344).jpg", "Sultan Al Kathiri Palace Seiyun Yemen.jpg", "Sultan Al Kathiri Palace, Seiyun (2285894903).jpg", "Al Kathiri Palace Seiyun.jpg"],
+    "shibam": ["Shibam Yemen Interior.jpg", "Shibam (Hadhramaut, Yemen) banner.jpg", "مدينة شبام حضرموت.jpg", "Shibam the mud brick city.JPG"],
+    "list-133": ["Barran Temple.jpg", "Bar'an temple 1986-3.jpg", "Bar'an temple 1986-1.jpg", "Baran Temple.jpg"],
+    "arsh-bilqis": ["Baran Temple.jpg"],
+    "bab-al-yemen": ["Bab-ul-Yemen, Sana'a (2286002741).jpg", "Bab Al Yemen Sanaa Yemen.jpg"],
+    "old-sanaa": ["Old sanaa.jpg", "OldtownSanaa.JPG", "Old City of Sana'a-111110.jpg", "Old City of Sana'a-111108.jpg", "Old Sana'a, Yemen (14378515831).jpg"],
+    "aden-tanks": ["Cisterns of Tawila - صهاريج عدن - panoramio (1).jpg"],
+    "mocha-port": ["Mokha3.jpg", "AMH-6606-KB View of the city of Mocha.jpg"],
+    "list-161": ["قلعة المنصورة او قلعة الدملؤة التاريخية في مديرية الصلو تعز.jpg"],
+    "greater-hanish": ["Hanish.jpg", "Hanish Island.jpg"],
+    "list-72": ["Hanish.jpg", "Hanish Island.jpg"],
+    "abd-al-kuri": ["Abd-al-Kuri ISS.jpg", "Native Dwellings, Abd-el-Kuri.jpg"],
+    "dar-al-hajar": ["Dar al hajar edit.jpg"],
+    "thula": ["Thula fortification steps.JPG", "Entrance, Thula, Yemen (18413842248).jpg"],
+    "list-68": ["Thula fortification.jpg", "Thula fortification steps.JPG", "Thula city.JPG"],
+    "taiz-national-museum": ["The Palace of Imam Ahmad bin Yahya Hamidaddin in Taiz.jpg"],
+    "list-384": ["وادي ضراء اليمن.jpg"],
+    "tawila-mahwit": ["من جبال الطويلة.jpg"],
+    "atma-reserve": ["اليمن - ذمار - عتمة - بيت البحري - المقلح.jpg"],
+    "list-511": ["بيت الطيبي، المنار، ذمار، اليمن1.jpg"],
+    "wadi-dhahr": ["Wadi Dhahr - Outside Sana'a, Yemen.JPG", "Wadi Dhar -44 (353668508).jpg", "Wadi Dahr - panoramio.jpg"],
+    "list-264": ["Wadi Dhar.jpg", "Wadi Dhahr - Outside Sana'a, Yemen.JPG", "Wadi Dhar -44 (353668508).jpg", "Wadi Dahr - panoramio.jpg"],
+    "list-540": ["Dixam canyon (6407166887).jpg", "Dixam plateau (6407168437).jpg", "Socotra -Dixam00.JPG", "Dragon’s blood trees, Diksam plateau, Socotra Island.jpg"],
+    "list-95": ["Bir Ali Beach Shabwah Yemen.jpg", "Bir Ali-Shabwah.JPG"],
+    "list-112": ["BirAli Crater.JPG"],
+    "list-360": ["Al-Hadi Mosque-Portal.JPG"],
+    "list-528": ["Yahar.JPG"],
+  };
+  Object.keys(MORE).forEach((id) => { COMMONS[id] = Array.from(new Set([...(COMMONS[id] || []), ...MORE[id]])); });
   const WIDTH = 1280;
   const directUrl = (f) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + enc(f.replace(/ /g, "_"));
   // wsrv.nl is the primary host: the site owner confirmed it opens inside Yemen (Wikimedia itself is blocked there).
@@ -1337,6 +1411,17 @@
       youtubeUrl:`https://www.youtube.com/results?search_query=${enc(q)}`,
       infoSourceUrl:v.src || ""
     });
+  });
+
+  // الوجهات المضافة أعلاه (القوائم والأماكن) تأتي بعد حلقة الصور الأولى، لذلك تُربط صورها هنا.
+  venues.forEach((v) => {
+    const d = D.destById(v.id);
+    const files = COMMONS[v.id];
+    if (!d || !files || !files.length || (d.gallery && d.gallery.length)) return;
+    d.gallery = files.map(fileUrl);
+    d.image = d.gallery[0];
+    d.imageSourceUrl = filePage(files[0]);
+    d.imageSourceUrls = files.map(filePage);
   });
 
 })();
