@@ -169,6 +169,14 @@
     "list-528": ["Yahar.JPG"],
   };
   Object.keys(MORE).forEach((id) => { COMMONS[id] = Array.from(new Set([...(COMMONS[id] || []), ...MORE[id]])); });
+  // ── دفعة 2026-12-06: صور وجهات كانت بلا صور (الاسم في اسم الملف يطابق الوجهة) ──
+const MORE2 = {
+    "hajjarah-mahwit": ["Hajarah, Haraz Mountains, Yemen.jpg", "Hajarah, Haraz Mountains, Yemen (4324651179).jpg", "Hajarah, Haraz Mountains, Yemen (4325367234).jpg"],
+    "bakiriyya-mosque": ["Mosque of Bakeereya 1926.jpg"],
+    "jabal-shamsan": ["Aden crater.jpg", "Aden Crater NM.jpg"]
+  };
+  Object.keys(MORE2).forEach((id) => { COMMONS[id] = Array.from(new Set([...(COMMONS[id] || []), ...MORE2[id]])); });
+
   const WIDTH = 1280;
   const directUrl = (f) => "https://commons.wikimedia.org/wiki/Special:FilePath/" + enc(f.replace(/ /g, "_"));
   // wsrv.nl is the primary host: the site owner confirmed it opens inside Yemen (Wikimedia itself is blocked there).
