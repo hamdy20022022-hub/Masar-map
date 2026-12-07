@@ -1,8 +1,11 @@
-/* مسار — واجهة الروبوت العائم ونافذة الدردشة (المرحلة 1)
-   الروبوت يطفو فوق الصفحة، وعند فتح وجهة (أو محافظة) يخرج له «فقاعة كلام» تكتب تفاصيلها.
-   بالضغط عليه تُفتح نافذة دردشة يسأل فيها الزائر ما يشاء، والإجابات من assistant-engine.js (بيانات الموقع فقط). */
+/* مسار — واجهة الروبوت العائم ونافذة الدردشة
+   الروبوت مجسّم ثلاثي الأبعاد (robot3d.js) يتجوّل بحرية في كل أنحاء الصفحة ويمكن سحبه بالفأرة أو الإصبع.
+   وعند فتح وجهة (أو محافظة) تخرج له «فقاعة كلام» تكتب تفاصيلها.
+   بالضغط عليه تُفتح نافذة دردشة يسأل فيها الزائر ما يشاء، والإجابات من assistant-engine.js (بيانات الموقع فقط).
+   إن لم يدعم الجهاز WebGL يظهر بدلًا منه رسم مسطّح بسيط (يعمل بنفس الطريقة). */
 (function () {
   'use strict';
+  const SRC = (document.currentScript && document.currentScript.src) || '';
   if (window.__masarAssistantUI) return;
   const Brain = window.MasarBrain;
   if (!Brain || !document.body) return;
@@ -35,6 +38,7 @@
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
     talk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><g class="mb-off"><path d="M4 4l16 16"/></g></svg>',
+    roam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/><g class="mb-off"><path d="M5 5l14 14"/></g></svg>',
     send: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.6L22 12 3.4 3.4 3.3 10l13 2-13 2z"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
@@ -44,6 +48,7 @@
   const state = {
     open: false,
     talk: lsGet('masar-bot-talk') !== 'off',
+    roam: lsGet('masar-bot-roam') !== 'off',   // التجوال الحر في الصفحة
     ctx: {},            // سياق المحادثة (آخر وجهة، آخر قائمة ...)
     started: false,     // هل ظهرت رسالة الترحيب؟
     page: null,         // وصف الصفحة الحالية من Brain.routeIntro
@@ -65,6 +70,7 @@
       '<header class="mb-head"><span class="mb-avatar">' + ROBOT + '</span>' +
         '<div class="mb-head-text"><b id="mb-title"></b><small id="mb-sub"></small></div>' +
         '<button type="button" class="mb-ibtn" data-act="talk" aria-pressed="true">' + ICON.talk + '</button>' +
+        '<button type="button" class="mb-ibtn" data-act="roam" aria-pressed="true">' + ICON.roam + '</button>' +
         '<button type="button" class="mb-ibtn" data-act="clear">' + ICON.clear + '</button>' +
         '<button type="button" class="mb-ibtn" data-act="close">' + ICON.close + '</button>' +
       '</header>' +
@@ -77,7 +83,9 @@
       '</form>' +
       '<p class="mb-foot" id="mb-foot"></p>' +
     '</section>' +
-    '<button type="button" class="mb-fab" id="mb-fab" aria-expanded="false" aria-controls="mb-panel">' + ROBOT + '<span class="mb-dot" hidden></span></button>';
+    '<button type="button" class="mb-fab" id="mb-fab" aria-expanded="false" aria-controls="mb-panel">' +
+      '<span class="mb-3d" id="mb-3d" aria-hidden="true"></span><span class="mb-flat" aria-hidden="true">' + ROBOT + '</span><span class="mb-hit" id="mb-hit"></span>' +
+    '</button>';
   document.body.appendChild(root);
 
   const $ = (id) => root.querySelector('#' + id);
@@ -93,12 +101,15 @@
     input.setAttribute('aria-label', T('اكتب سؤالك', 'Type your question'));
     form.querySelector('.mb-send').setAttribute('aria-label', T('إرسال', 'Send'));
     $('mb-foot').textContent = T('أجيب من بيانات مسار فقط — تأكد من المعلومات قبل السفر.', 'Answers come from Masar data only — verify before you travel.');
-    fab.setAttribute('aria-label', T('افتح مرشد مسار الذكي', 'Open the Masar smart guide'));
+    fab.setAttribute('aria-label', T('افتح مرشد مسار الذكي (يمكن سحبه)', 'Open the Masar smart guide (draggable)'));
     bubble.querySelector('.mb-bubble-x').setAttribute('aria-label', T('إغلاق', 'Close'));
     panel.setAttribute('aria-label', T('مرشد مسار الذكي', 'Masar smart guide'));
-    const [btnTalk, btnClear, btnClose] = panel.querySelectorAll('.mb-ibtn');
+    const [btnTalk, btnRoam, btnClear, btnClose] = panel.querySelectorAll('.mb-ibtn');
     btnTalk.setAttribute('aria-label', T('تعليق الروبوت التلقائي على الصفحات', 'Automatic page comments'));
     btnTalk.title = T('تشغيل/إيقاف تعليق الروبوت على الوجهات', 'Turn the robot’s page comments on/off');
+    btnRoam.setAttribute('aria-label', T('تجوّل الروبوت في الصفحة', 'Robot roams the page'));
+    btnRoam.title = T('تشغيل/إيقاف تجوّل الروبوت في الصفحة (يمكنك أيضًا سحبه)', 'Turn the robot’s roaming on/off (you can also drag it)');
+    btnRoam.setAttribute('aria-pressed', state.roam ? 'true' : 'false');
     btnClear.setAttribute('aria-label', T('محادثة جديدة', 'New chat')); btnClear.title = T('محادثة جديدة', 'New chat');
     btnClose.setAttribute('aria-label', T('إغلاق المحادثة', 'Close chat')); btnClose.title = T('إغلاق', 'Close');
     btnTalk.setAttribute('aria-pressed', state.talk ? 'true' : 'false');
@@ -194,12 +205,14 @@
     m.appendChild(body);
     log.appendChild(m);
     scrollToNew(m);
+    emote('talk', 1300);
   }
   function showTyping() {
     hideTyping();
     const t = el('div', 'mb-typing'); t.innerHTML = '<i></i><i></i><i></i>';
     t.setAttribute('aria-label', T('يكتب…', 'Typing…'));
     log.appendChild(t); log.scrollTop = log.scrollHeight; state.typingEl = t;
+    emote('think');
   }
   function hideTyping() { if (state.typingEl) { state.typingEl.remove(); state.typingEl = null; } }
 
@@ -257,6 +270,7 @@
       panel.hidden = false;
       root.setAttribute('data-open', 'true');
       fab.setAttribute('aria-expanded', 'true');
+      measure(); emote('wave');
     }
     ensureStarted();
     if (seed) ask(seed);
@@ -269,6 +283,7 @@
     panel.hidden = true;
     root.setAttribute('data-open', 'false');
     fab.setAttribute('aria-expanded', 'false');
+    measure();
     if (returnFocus !== false) fab.focus({ preventScroll: true });
   }
   function resetChat() {
@@ -303,6 +318,8 @@
     bubbleText.appendChild(typed); bubbleText.appendChild(ghost);
     bubble.hidden = false;
     root.setAttribute('data-speaking', 'true');
+    positionBubble();
+    emote('talk', Math.min(6000, 700 + words.length * 260));
     // كتابة تدريجية كلمة بكلمة (تظهر كاملة فورًا إن كان المستخدم يفضّل تقليل الحركة)
     if (reduceMotion() || words.length < 2) { typed.textContent = words.join(' '); ghost.textContent = ''; }
     else {
@@ -380,11 +397,18 @@
   root.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act],[data-q],[data-mb-open],[data-mb-link],#mb-fab');
     if (!t || !root.contains(t)) return;
-    if (t.id === 'mb-fab') { state.open ? closeChat() : openChat(); return; }
+    if (t.id === 'mb-fab') { if (bot.justDragged) return; state.open ? closeChat() : openChat(); return; }
     const act = t.getAttribute('data-act');
     if (act === 'close') { closeChat(); return; }
     if (act === 'bubble-close') { hideBubble(); return; }
     if (act === 'clear') { resetChat(); return; }
+    if (act === 'roam') {
+      state.roam = !state.roam; lsSet('masar-bot-roam', state.roam ? 'on' : 'off');
+      t.setAttribute('aria-pressed', state.roam ? 'true' : 'false');
+      if (state.roam) { bot.parkX = null; bot.parkY = null; bot.phase = 'dwell'; bot.dwellUntil = performance.now() + 700; }
+      else { bot.parkX = bot.x; bot.parkY = bot.y; }
+      return;
+    }
     if (act === 'talk') {
       state.talk = !state.talk; lsSet('masar-bot-talk', state.talk ? 'on' : 'off');
       t.setAttribute('aria-pressed', state.talk ? 'true' : 'false');
@@ -408,6 +432,217 @@
   bubble.addEventListener('focusout', () => { bubbleHover = false; });
   // الضغط على نص الفقاعة نفسه يفتح المحادثة بتفاصيل المكان
   bubbleText.addEventListener('click', () => openChat(state.page && state.page.seed ? state.page.seed : ''));
+
+
+  /* ───────── الروبوت ثلاثي الأبعاد: الحجم والتجوّل الحر والسحب ───────── */
+  const ROBOT_VER = '1';
+  const BASE = SRC ? SRC.replace(/[^\/]*$/, '') : '';
+  const slot3d = $('mb-3d'), hit = $('mb-hit'), avatarBox = panel.querySelector('.mb-avatar');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const damp = (cur, target, k, dt) => cur + (target - cur) * (1 - Math.exp(-k * dt));
+  const bot = {
+    x: 0, y: 0, vx: 0, vy: 0, w: 170, h: 198, lastBX: -999, lastBY: -999,
+    phase: 'enter',            // enter (يدخل الشاشة) | fly (يطير إلى نقطة) | dwell (يقف ويطفو)
+    tx: 0, ty: 0, dwellUntil: 0, cell: -1,
+    dragging: false, hovered: false, focused: false, pd: null, gx: 0, gy: 0, justDragged: false,
+    pinUntil: 0, parkX: null, parkY: null,   // بعد أن يسحبه الزائر يبقى حيث تركه
+    px: -1, py: -1, lastMove: 0,
+    r3d: null, ready: false, started: false,
+  };
+
+  /* حركات وجه الروبوت (للنسخة ثلاثية الأبعاد فقط) */
+  function emote(kind, ms) {
+    const r = bot.r3d; if (!r) return;
+    if (kind === 'wave') { r.wave(1800); r.setExpression('happy', 2200); }
+    else if (kind === 'talk') { r.wave(1500); r.setExpression('happy', (ms || 1500) + 600); r.speak(ms || 1500); }
+    else if (kind === 'think') r.setExpression('think', 0);
+  }
+
+  const vp = () => ({ w: root.clientWidth || window.innerWidth, h: root.clientHeight || window.innerHeight });
+  function measure() { const w = fab.offsetWidth, h = fab.offsetHeight; if (w && h) { bot.w = w; bot.h = h; } }
+  function bounds() { const v = vp(), m = 4; return { v, minX: m, maxX: Math.max(m, v.w - bot.w - m), minY: m, maxY: Math.max(m, v.h - bot.h - m) }; }
+  function parkPos(b) { return { x: root.getAttribute('dir') === 'rtl' ? b.minX + 6 : b.maxX - 6, y: b.maxY - 6 }; }
+  function dockPos(b) {            // بجانب نافذة الدردشة وهي مفتوحة
+    const r = panel.getBoundingClientRect();
+    const onLeft = (r.left + r.right) / 2 < b.v.w / 2;
+    return { x: clamp(onLeft ? r.right + 8 : r.left - bot.w - 8, b.minX, b.maxX), y: b.maxY - 6 };
+  }
+  function pickTarget(b) {         // نقطة عشوائية في خانة مختلفة من شبكة 3×3 لتغطية كل الاتجاهات
+    let cell = bot.cell, x = bot.x, y = bot.y;
+    for (let i = 0; i < 8; i++) {
+      do { cell = Math.floor(Math.random() * 9); } while (cell === bot.cell);
+      const cx = cell % 3, cy = Math.floor(cell / 3);
+      x = b.minX + (cx + 0.12 + Math.random() * 0.76) / 3 * (b.maxX - b.minX);
+      y = b.minY + (cy + 0.12 + Math.random() * 0.76) / 3 * (b.maxY - b.minY);
+      if (Math.hypot(x - bot.x, y - bot.y) > Math.min(b.v.w, b.v.h) * 0.22) break;
+    }
+    bot.cell = cell; bot.tx = x; bot.ty = y;
+  }
+
+  function positionBubble() {
+    if (bubble.hidden) return;
+    const v = vp(), bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+    const cx = bot.x + bot.w / 2;
+    const below = bot.y + bot.h * 0.13 - bh - 6 < 8;       // لا مساحة كافية فوق الروبوت
+    const top = below ? Math.min(v.h - bh - 8, bot.y + bot.h * 0.8) : bot.y + bot.h * 0.13 - bh - 6;
+    const left = clamp(cx - bw / 2, 8, Math.max(8, v.w - bw - 8));
+    bubble.classList.toggle('below', below);
+    bubble.style.left = left.toFixed(1) + 'px';
+    bubble.style.top = Math.max(8, top).toFixed(1) + 'px';
+    bubble.style.setProperty('--tx', clamp(cx - left, 24, Math.max(24, bw - 24)).toFixed(1) + 'px');
+  }
+
+  let lastTs = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (ts - lastTs) / 1000) || 0.016; lastTs = ts;
+    if (!fab.offsetWidth) return;                           // مخفي (نافذة الجوال مفتوحة)
+    step(dt, ts);
+  }
+  function step(dt, now) {
+    const b = bounds();
+    let tx = bot.x, ty = bot.y, vmax = 300, direct = false;
+    if (bot.dragging) { direct = true; tx = bot.gx; ty = bot.gy; }
+    else if (state.open && !isMobile()) {                    // النافذة مفتوحة: يقف بجانبها
+      const d = dockPos(b); tx = d.x; ty = d.y; vmax = 560; bot.phase = 'dwell'; bot.dwellUntil = now + 1400;
+    } else if (bot.phase === 'enter') {                      // دخول من أسفل الشاشة
+      const p = parkPos(b); tx = p.x; ty = p.y; vmax = 640;
+      if (Math.hypot(tx - bot.x, ty - bot.y) < 14) { bot.phase = 'dwell'; bot.dwellUntil = now + 4500; }
+    } else if (!state.roam || reduceMotion()) {              // التجوّل متوقف: يبقى في مكانه
+      const p = bot.parkX != null ? { x: clamp(bot.parkX, b.minX, b.maxX), y: clamp(bot.parkY, b.minY, b.maxY) } : parkPos(b);
+      tx = p.x; ty = p.y; vmax = 420;
+    } else if (!(bot.hovered || bot.focused || !bubble.hidden || now < bot.pinUntil)) {
+      if (bot.phase === 'fly') {
+        tx = bot.tx; ty = bot.ty;
+        if (Math.hypot(tx - bot.x, ty - bot.y) < 16 && Math.hypot(bot.vx, bot.vy) < 45) {
+          bot.phase = 'dwell'; bot.dwellUntil = now + 2800 + Math.random() * 4200;
+          if (bot.r3d && Math.random() < 0.4) bot.r3d.wave(1700);
+        }
+      } else if (now >= bot.dwellUntil) { pickTarget(b); bot.phase = 'fly'; }
+    }
+    // الحركة
+    if (direct) {
+      const nx = damp(bot.x, tx, 26, dt), ny = damp(bot.y, ty, 26, dt);
+      bot.vx = damp(bot.vx, (nx - bot.x) / dt, 12, dt); bot.vy = damp(bot.vy, (ny - bot.y) / dt, 12, dt);
+      bot.x = nx; bot.y = ny;
+    } else {
+      const dx = tx - bot.x, dy = ty - bot.y, dist = Math.hypot(dx, dy);
+      let dvx = 0, dvy = 0;
+      if (dist > 0.5) {
+        const sp = Math.min(vmax, dist * 1.6);
+        dvx = dx / dist * sp; dvy = dy / dist * sp;
+        if (bot.phase === 'fly' && dist > 90) { const w = Math.sin(now * 0.0017) * 55; dvx += -dy / dist * w; dvy += dx / dist * w; }
+      }
+      bot.vx = damp(bot.vx, dvx, 2.6, dt); bot.vy = damp(bot.vy, dvy, 2.6, dt);
+      bot.x += bot.vx * dt; bot.y += bot.vy * dt;
+    }
+    if (bot.phase !== 'enter') {
+      const nx = clamp(bot.x, b.minX, b.maxX), ny = clamp(bot.y, b.minY, b.maxY);
+      if (nx !== bot.x) bot.vx = 0; if (ny !== bot.y) bot.vy = 0;
+      bot.x = nx; bot.y = ny;
+    }
+    if (Math.abs(bot.x - bot.lastBX) > 0.2 || Math.abs(bot.y - bot.lastBY) > 0.2) {
+      fab.style.transform = 'translate3d(' + bot.x.toFixed(1) + 'px,' + bot.y.toFixed(1) + 'px,0)';
+      bot.lastBX = bot.x; bot.lastBY = bot.y;
+      positionBubble();
+    }
+    // العينان والرأس: يتابع المؤشر، أو اتجاه الحركة، أو نافذة الدردشة
+    if (bot.r3d) {
+      const cx = bot.x + bot.w / 2, cy = bot.y + bot.h * 0.4;
+      let lx, ly;
+      if (state.open && !isMobile()) { const r = panel.getBoundingClientRect(); lx = clamp(((r.left + r.right) / 2 - cx) / 260, -1, 1); ly = -0.1; }
+      else if (bot.px >= 0 && now - bot.lastMove < 6000) { lx = clamp((bot.px - cx) / 340, -1, 1); ly = clamp((bot.py - cy) / 260, -1, 1); }
+      else { lx = clamp(bot.vx / 380, -1, 1) * 0.8; ly = 0; }
+      bot.r3d.setLook(lx, ly); bot.r3d.setVelocity(bot.vx, bot.vy);
+    }
+  }
+
+  /* السحب: فأرة أو لمس. تحريك أقل من 7 بكسل يُعدّ ضغطة (يفتح المحادثة) */
+  hit.addEventListener('pointerdown', (e) => {
+    if (e.button != null && e.button !== 0) return;
+    bot.pd = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - bot.x, oy: e.clientY - bot.y, moved: false };
+    try { hit.setPointerCapture(e.pointerId); } catch (err) { /* لا بأس */ }
+  });
+  hit.addEventListener('pointermove', (e) => {
+    const d = bot.pd; if (!d || e.pointerId !== d.id) return;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 7) {
+      d.moved = true; bot.dragging = true; root.setAttribute('data-drag', 'true');
+      if (bot.r3d) bot.r3d.setExpression('surprise', 0);
+    }
+    if (d.moved) { const b = bounds(); bot.gx = clamp(e.clientX - d.ox, b.minX, b.maxX); bot.gy = clamp(e.clientY - d.oy, b.minY, b.maxY); }
+  });
+  function endDrag(e) {
+    const d = bot.pd; if (!d || (e && e.pointerId !== d.id)) return;
+    bot.pd = null;
+    try { hit.releasePointerCapture(d.id); } catch (err) { /* لا بأس */ }
+    if (!d.moved) return;
+    bot.dragging = false; root.removeAttribute('data-drag');
+    bot.pinUntil = performance.now() + 20000;                 // يبقى حيث تركه 20 ثانية ثم يكمل تجواله
+    if (!state.roam) { bot.parkX = bot.x; bot.parkY = bot.y; }
+    bot.justDragged = true; setTimeout(() => { bot.justDragged = false; }, 80);
+    if (bot.r3d) { bot.r3d.setExpression('happy', 1800); bot.r3d.wave(1400); }
+  }
+  hit.addEventListener('pointerup', endDrag);
+  hit.addEventListener('pointercancel', endDrag);
+  hit.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { bot.hovered = true; if (bot.r3d) bot.r3d.setExpression('happy', 1600); } });
+  hit.addEventListener('pointerleave', () => { bot.hovered = false; });
+  fab.addEventListener('focus', () => { try { bot.focused = fab.matches(':focus-visible'); } catch (e) { bot.focused = false; } });
+  fab.addEventListener('blur', () => { bot.focused = false; });
+  window.addEventListener('pointermove', (e) => { bot.px = e.clientX; bot.py = e.clientY; bot.lastMove = performance.now(); }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { bot.px = -1; });
+  window.addEventListener('resize', () => { measure(); positionBubble(); });
+
+  /* ───────── تحميل المجسّم (كسول، بعد اكتمال تحميل الصفحة) ───────── */
+  function setAvatar() {
+    if (!bot.r3d || !avatarBox) return;
+    const url = bot.r3d.snapshot();
+    if (!url || url.length < 2500) return;
+    const img = new Image(); img.alt = ''; img.src = url;
+    avatarBox.textContent = ''; avatarBox.appendChild(img);
+  }
+  function hasWebGL() {
+    try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
+  }
+  function launch() {          // أول ظهور: يدخل الروبوت من أسفل الشاشة إلى زاويته
+    measure();
+    if (bot.started) return;
+    bot.started = true;
+    const b = bounds(), p = parkPos(b), calm = reduceMotion();
+    bot.x = p.x; bot.y = calm ? p.y : b.v.h + 30;
+    bot.phase = calm ? 'dwell' : 'enter'; bot.dwellUntil = performance.now() + 4500;
+    fab.setAttribute('data-ready', 'true');
+    requestAnimationFrame(frame);
+  }
+  function useFlat() {
+    clearTimeout(bot.timer);
+    if (bot.r3d) { try { bot.r3d.destroy(); } catch (e) { /* لا بأس */ } bot.r3d = null; }
+    slot3d.textContent = '';
+    fab.classList.remove('is-3d'); fab.classList.add('is-flat');
+    launch();
+  }
+  function use3D() {
+    try {
+      if (!window.MasarRobot3D || !window.MasarRobot3D.supported()) throw new Error('no-webgl');
+      fab.classList.add('is-3d');
+      bot.r3d = window.MasarRobot3D.create(slot3d, {
+        logoUrl: BASE + 'logo-green.png', reducedMotion: reduceMotion(),
+        onReady: () => { if (bot.ready) return; bot.ready = true; clearTimeout(bot.timer); launch(); setTimeout(setAvatar, 700); },
+      });
+      bot.r3d.canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); useFlat(); });
+    } catch (e) { if (window.console) console.warn('[masar-bot] 3D unavailable', e); useFlat(); }
+  }
+  function loadRobot() {
+    const conn = navigator.connection;
+    if (!hasWebGL() || (conn && conn.saveData)) { useFlat(); return; }
+    bot.timer = setTimeout(() => { if (!bot.ready) useFlat(); }, 9000);
+    if (window.MasarRobot3D) { use3D(); return; }
+    const s = document.createElement('script');
+    s.src = BASE + 'robot3d.js?v=' + ROBOT_VER; s.async = true;
+    s.onload = use3D; s.onerror = useFlat;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') setTimeout(loadRobot, 250);
+  else window.addEventListener('load', () => setTimeout(loadRobot, 250));
 
   applyLang();
   onRoute();

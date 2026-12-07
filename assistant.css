@@ -1,46 +1,59 @@
-/* مسار — تصميم الروبوت العائم ونافذة الدردشة (المرحلة 1).
+/* مسار — تصميم الروبوت ثلاثي الأبعاد العائم ونافذة الدردشة.
    كل الأصناف تبدأ بـ mb- حتى لا تتعارض مع تصميم الموقع. الألوان تُؤخذ من ألوان الموقع (styles.css). */
 .mb-root{--mb-deep:var(--deep,#174d43);--mb-primary:var(--primary,#2c806b);--mb-accent:var(--accent,#d79a55);--mb-sand:var(--sand,#f1e8d3);--mb-bg:var(--bg,#fbfaf5);--mb-fg:var(--fg,#263c37);--mb-border:var(--border,#e1e6df);--mb-muted:var(--muted,#71807b);
-  position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
-  max-width:calc(100vw - 24px);font-family:inherit;font-size:14px;line-height:1.7;color:var(--mb-fg);pointer-events:none}
+  position:fixed;inset:0;z-index:45;overflow:hidden;
+  font-family:inherit;font-size:14px;line-height:1.7;color:var(--mb-fg);pointer-events:none}
 .mb-root *,.mb-root *::before,.mb-root *::after{box-sizing:border-box}
 .mb-root>*{pointer-events:auto}
+.mb-root>.mb-fab{pointer-events:none}
 .mb-root [hidden]{display:none!important}
 .mb-root button{font:inherit;color:inherit;cursor:pointer}
 .mb-root a{color:var(--mb-primary)}
 .mb-root :focus-visible{outline:3px solid var(--mb-accent);outline-offset:2px}
 
-/* ───── الزر العائم (الروبوت) ───── */
-.mb-fab{position:relative;width:64px;height:64px;padding:0;border:3px solid #fff;border-radius:50%;background:var(--mb-deep);box-shadow:0 10px 28px -8px rgba(23,77,67,.65),0 2px 6px rgba(0,0,0,.18);display:grid;place-items:center;transition:transform .25s ease,box-shadow .25s ease;animation:mb-float 3.6s ease-in-out infinite}
-.mb-fab:hover{transform:scale(1.07);animation-play-state:paused}
-.mb-fab svg{width:100%;height:100%;display:block;border-radius:50%}
-.mb-fab .mb-dot{position:absolute;top:-2px;inset-inline-start:-2px;width:14px;height:14px;border-radius:50%;background:var(--mb-accent);border:2px solid #fff;animation:mb-pulse 2s ease-out infinite}
-.mb-fab[aria-expanded="true"] .mb-dot,.mb-fab .mb-dot[hidden]{display:none}
+/* ───── الروبوت العائم: مكانه يُحرَّك من JavaScript (transform) فيتجوّل في كل الاتجاهات ───── */
+.mb-fab{position:absolute;left:0;top:0;width:170px;height:198px;margin:0;padding:0;border:0;background:none;display:block;opacity:0;transition:opacity .6s ease;will-change:transform;-webkit-tap-highlight-color:transparent}
+.mb-fab[data-ready="true"]{opacity:1}
+.mb-3d{position:absolute;inset:0;display:block}
+.mb-canvas{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 12px 12px rgba(10,45,38,.3))}
+.mb-flat{display:none}
+/* منطقة اللمس/السحب أصغر من الصورة حتى لا تحجب محتوى الصفحة حول الروبوت */
+.mb-hit{position:absolute;left:19%;right:19%;top:10%;bottom:14%;border-radius:44px;pointer-events:auto;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.mb-root[data-drag="true"] .mb-hit{cursor:grabbing}
+.mb-fab:focus-visible{outline:none}
+.mb-fab:focus-visible .mb-hit{outline:3px solid var(--mb-accent);outline-offset:3px}
+/* نسخة مسطّحة احتياطية إن لم يدعم الجهاز WebGL */
+.mb-fab.is-flat{width:64px;height:64px}
+.mb-fab.is-flat .mb-3d{display:none}
+.mb-fab.is-flat .mb-flat{display:block;position:absolute;inset:0;border:3px solid #fff;border-radius:50%;background:var(--mb-deep);box-shadow:0 10px 28px -8px rgba(23,77,67,.65),0 2px 6px rgba(0,0,0,.18);animation:mb-float 3.6s ease-in-out infinite}
+.mb-fab.is-flat .mb-hit{inset:0;border-radius:50%}
+.mb-flat svg{width:100%;height:100%;display:block;border-radius:50%}
 .mb-eye{transform-box:fill-box;transform-origin:center;animation:mb-blink 5.5s infinite}
 .mb-ant{transform-box:fill-box;transform-origin:50% 100%}
 .mb-root[data-speaking="true"] .mb-ant{animation:mb-wave .7s ease-in-out 3}
 @keyframes mb-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes mb-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes mb-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}70%{transform:rotate(18deg)}}
-@keyframes mb-pulse{0%{box-shadow:0 0 0 0 rgba(215,154,85,.65)}80%,100%{box-shadow:0 0 0 12px rgba(215,154,85,0)}}
 
 /* ───── فقاعة الكلام ───── */
-.mb-bubble{position:relative;width:min(320px,calc(100vw - 32px));background:#fff;border:1px solid var(--mb-border);border-radius:18px;padding:12px 14px 12px;box-shadow:0 18px 40px -16px rgba(23,77,67,.5);animation:mb-pop .35s cubic-bezier(.2,.9,.3,1.2)}
-.mb-bubble::after{content:"";position:absolute;bottom:-8px;inset-inline-end:24px;width:14px;height:14px;background:#fff;border-inline-end:1px solid var(--mb-border);border-bottom:1px solid var(--mb-border);transform:rotate(45deg)}
+.mb-bubble{--tx:60px;position:absolute;left:0;top:0;width:min(320px,calc(100% - 16px));background:#fff;border:1px solid var(--mb-border);border-radius:18px;padding:12px 14px 12px;box-shadow:0 18px 40px -16px rgba(23,77,67,.5);animation:mb-pop .35s cubic-bezier(.2,.9,.3,1.2)}
+.mb-bubble::after{content:"";position:absolute;bottom:-8px;left:calc(var(--tx) - 7px);width:14px;height:14px;background:#fff;border-inline-end:1px solid var(--mb-border);border-bottom:1px solid var(--mb-border);transform:rotate(45deg)}
 .mb-bubble-x{position:absolute;top:6px;inset-inline-end:8px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--mb-muted);font-size:20px;line-height:1;display:grid;place-items:center}
 .mb-bubble-x:hover{background:var(--mb-sand)}
 .mb-bubble-title{display:block;font-weight:700;color:var(--mb-deep);padding-inline-end:26px;margin-bottom:2px}
 .mb-bubble-text{margin:0;color:#43534f;font-size:13.5px}
 .mb-ghost{visibility:hidden}
 .mb-bubble-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* الفقاعة تحت الروبوت عندما يكون قرب أعلى الشاشة */
+.mb-bubble.below::after{bottom:auto;top:-8px;transform:rotate(225deg)}
 @keyframes mb-pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 
 /* ───── نافذة الدردشة ───── */
-.mb-panel{width:384px;max-width:calc(100vw - 24px);height:min(600px,calc(100vh - 110px));height:min(600px,calc(100dvh - 110px));display:flex;flex-direction:column;background:var(--mb-bg);border:1px solid var(--mb-border);border-radius:22px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(23,77,67,.6),0 4px 14px rgba(0,0,0,.12);transform-origin:bottom;animation:mb-open .28s cubic-bezier(.2,.9,.3,1.1)}
+.mb-panel{position:absolute;inset-block-end:16px;inset-inline-end:16px;width:384px;max-width:calc(100% - 24px);height:min(600px,calc(100% - 32px));display:flex;flex-direction:column;background:var(--mb-bg);border:1px solid var(--mb-border);border-radius:22px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(23,77,67,.6),0 4px 14px rgba(0,0,0,.12);transform-origin:bottom;animation:mb-open .28s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes mb-open{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 .mb-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,var(--mb-deep),var(--mb-primary));color:#fff}
 .mb-avatar{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.7);overflow:hidden;background:var(--mb-deep)}
-.mb-avatar svg{width:100%;height:100%;display:block}
+.mb-avatar svg,.mb-avatar img{width:100%;height:100%;display:block;object-fit:cover}
 .mb-head-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
 .mb-head-text b{font-size:15px}
 .mb-head-text small{opacity:.85;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -104,14 +117,12 @@
 
 /* ───── الجوال ───── */
 @media(max-width:650px){
-  .mb-root{inset-block-end:12px;inset-inline-end:12px}
-  .mb-fab{width:58px;height:58px}
-  .mb-root[data-open="true"]{inset:auto 0 0 0;max-width:none;gap:0;padding:0}
+  .mb-fab.is-3d{width:120px;height:140px}
   .mb-root[data-open="true"] .mb-fab{display:none}
-  .mb-root[data-open="true"] .mb-panel{width:100%;max-width:none;height:min(82vh,680px);height:min(82dvh,680px);border-radius:22px 22px 0 0;border-inline:0;border-bottom:0}
+  .mb-panel{inset-inline:0;inset-block-end:0;width:100%;max-width:none;height:min(82%,680px);border-radius:22px 22px 0 0;border-inline:0;border-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){
-  .mb-fab,.mb-eye,.mb-dot,.mb-bubble,.mb-panel,.mb-msg,.mb-typing i,.mb-root[data-speaking="true"] .mb-ant{animation:none!important}
+  .mb-fab.is-flat .mb-flat,.mb-eye,.mb-bubble,.mb-panel,.mb-msg,.mb-typing i,.mb-root[data-speaking="true"] .mb-ant{animation:none!important}
   .mb-log{scroll-behavior:auto}
 }
 @media print{.mb-root{display:none!important}}
