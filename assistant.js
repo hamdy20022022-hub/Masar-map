@@ -625,7 +625,7 @@
       if (!window.MasarRobot3D || !window.MasarRobot3D.supported()) throw new Error('no-webgl');
       fab.classList.add('is-3d');
       bot.r3d = window.MasarRobot3D.create(slot3d, {
-        logoUrl: BASE + 'logo-green.png', reducedMotion: reduceMotion(),
+        logoUrl: BASE + 'robot-logo.svg', reducedMotion: reduceMotion(),
         onReady: () => { if (bot.ready) return; bot.ready = true; clearTimeout(bot.timer); launch(); setTimeout(setAvatar, 700); },
       });
       bot.r3d.canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); useFlat(); });
