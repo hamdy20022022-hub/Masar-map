@@ -155,9 +155,9 @@ const heroSlides = [
 
 // بيانات التواصل
 const contact = {
-  phone: "+967780788105",
-  phoneDisplay: "+967 780 788 105",
-  whatsapp: "967780788105",
+  phone: "+967772989194",
+  phoneDisplay: "00967772989194",
+  whatsapp: "967772989194",
   email: "info@msar-ye.com",
 };
 
