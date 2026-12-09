@@ -147,11 +147,11 @@
   function openForm() {
     const box = document.getElementById('reviewform');
     if (!box) return;
-    box.innerHTML = `<form class="review-form" onsubmit="MasarReviews.send(event)" novalidate>`
+    box.innerHTML = `<form class="review-form" style="position:relative" onsubmit="MasarReviews.send(event)" novalidate>`
       + `<div class="form-grid"><input class="input" name="name" maxlength="60" autocomplete="name" placeholder="${tr('الاسم', 'Your name')}" aria-label="${tr('الاسم', 'Your name')}"></div>`
       + `<div id="rate" role="radiogroup" aria-label="${tr('التقييم', 'Rating')}" style="display:flex;gap:2px;margin:12px 0">${[1, 2, 3, 4, 5].map((i) => `<button type="button" role="radio" aria-checked="false" aria-label="${i}" style="border:0;background:none;font-size:27px;cursor:pointer;color:#9aa" onclick="MasarReviews.rate(${i})">★</button>`).join('')}</div>`
       + `<textarea class="textarea" name="text" rows="4" maxlength="1000" placeholder="${tr('التعليق', 'Your comment')}" aria-label="${tr('التعليق', 'Your comment')}"></textarea>`
-      + `<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">`
+      + `<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none">`
       + `<div id="reviewerr" role="alert" style="color:#b23a3a;font-size:12px;margin:6px 0"></div>`
       + `<button class="btn btn-accent" type="submit" id="reviewsend">${tr('نشر التقييم', 'Post review')}</button></form>`;
     const first = box.querySelector('input[name=name]');
