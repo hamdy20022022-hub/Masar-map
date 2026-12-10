@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174d43">
+  <meta name="description" content="حمّل تطبيق مسار MASAR واكتشف الوجهات السياحية والترفيهية في اليمن.">
+  <title>تحميل تطبيق مسار | MASAR</title>
+  <link rel="icon" type="image/png" href="../logo-green.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #174d43;
+      --green-dark: #103b34;
+      --green-soft: #eaf2ef;
+      --ink: #18332e;
+      --muted: #687b75;
+      --paper: #f7f8f5;
+      --white: #fff;
+      --line: #e5ebe7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(23,77,67,.09), transparent 28rem),
+        linear-gradient(180deg, #f8faf8 0%, var(--paper) 100%);
+      font-family: "Readex Pro", system-ui, sans-serif;
+    }
+    a { color: inherit; }
+    .page { width: min(100% - 32px, 920px); margin: 0 auto; padding: 28px 0 42px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand img { width: 54px; height: 54px; object-fit: contain; }
+    .brand-name { color: var(--green); font-weight: 700; letter-spacing: .08em; font-size: 1.15rem; }
+    .badge { border: 1px solid #d9e6e0; background: rgba(255,255,255,.75); color: var(--green); padding: 8px 13px; border-radius: 999px; font-size: .78rem; }
+    main { padding-top: 48px; }
+    .hero {
+      position: relative; overflow: hidden; text-align: center;
+      padding: clamp(28px, 6vw, 58px) clamp(18px, 5vw, 54px);
+      background: rgba(255,255,255,.92); border: 1px solid var(--line);
+      border-radius: 30px; box-shadow: 0 22px 70px rgba(24,51,46,.08);
+    }
+    .hero:before {
+      content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+      background: rgba(23,77,67,.055); top: -150px; left: -90px;
+    }
+    .logo-wrap {
+      width: 104px; height: 104px; margin: 0 auto 20px; display: grid; place-items: center;
+      background: var(--green-soft); border-radius: 28px;
+    }
+    .logo-wrap img { width: 76px; height: 76px; object-fit: contain; }
+    .eyebrow { color: var(--green); font-size: .82rem; font-weight: 600; margin: 0 0 12px; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.35rem); line-height: 1.35; color: var(--green-dark); }
+    .subtitle { color: var(--muted); line-height: 1.9; max-width: 590px; margin: 14px auto 26px; font-size: 1rem; }
+    .download {
+      display: inline-flex; justify-content: center; align-items: center; gap: 12px;
+      min-height: 60px; padding: 0 30px; border-radius: 16px;
+      background: var(--green); color: white; text-decoration: none; font-weight: 700;
+      box-shadow: 0 10px 24px rgba(23,77,67,.22); transition: transform .2s, background .2s;
+    }
+    .download:hover { background: var(--green-dark); transform: translateY(-2px); }
+    .download svg { width: 22px; height: 22px; }
+    .meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .meta span { padding: 8px 13px; border-radius: 999px; background: #f2f6f3; color: #50655e; font-size: .82rem; }
+    .sections { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+    .card { background: white; border: 1px solid var(--line); border-radius: 22px; padding: 24px; }
+    .card h2 { margin: 0 0 14px; color: var(--green); font-size: 1.08rem; }
+    .steps { margin: 0; padding: 0 20px 0 0; color: var(--muted); line-height: 2.05; font-size: .9rem; }
+    .steps li { padding-right: 3px; margin-bottom: 5px; }
+    .release-link { color: var(--green); font-size: .88rem; font-weight: 600; text-decoration: none; }
+    .release-link:hover { text-decoration: underline; }
+    .note { margin-top: 14px; padding: 12px 14px; border-radius: 13px; background: #f6f8f6; color: var(--muted); font-size: .78rem; line-height: 1.8; }
+    footer { text-align: center; color: #81918b; font-size: .78rem; padding: 26px 8px 0; }
+    @media (max-width: 650px) {
+      .page { width: min(100% - 22px, 920px); padding-top: 18px; }
+      .brand img { width: 46px; height: 46px; }
+      main { padding-top: 28px; }
+      .hero { border-radius: 24px; }
+      .sections { grid-template-columns: 1fr; }
+      .download { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="../" aria-label="مسار">
+        <img src="../logo-green.png" alt="شعار مسار">
+        <span class="brand-name">MASAR</span>
+      </a>
+      <span class="badge">التطبيق الرسمي</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="logo-wrap">
+          <img src="../logo-green.png" alt="شعار مسار">
+        </div>
+        <p class="eyebrow">بوابتك لاكتشاف اليمن</p>
+        <h1 id="title">اكتشف اليمن بطريقتك</h1>
+        <p class="subtitle">حمّل تطبيق مسار، واستكشف الوجهات السياحية والترفيهية والمطاعم والأماكن المميزة في مختلف محافظات اليمن.</p>
+
+        <a class="download" href="https://github.com/hamdy20022022-hub/Masar-map/releases/download/v1.0.0/app-debug.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17.5v2A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          تحميل تطبيق مسار
+        </a>
+
+        <div class="meta" aria-label="معلومات التطبيق">
+          <span>الإصدار v1.0.0</span>
+          <span>الحجم 7.93 MB</span>
+          <span>Android · APK</span>
+        </div>
+      </section>
+
+      <div class="sections">
+        <section class="card">
+          <h2>طريقة التثبيت على أندرويد</h2>
+          <ol class="steps">
+            <li>اضغط زر «تحميل تطبيق مسار» وانتظر اكتمال التنزيل.</li>
+            <li>افتح ملف APK من إشعارات التنزيل أو مجلد «التنزيلات».</li>
+            <li>إذا طلب الهاتف الإذن، اسمح لمتصفحك بتثبيت هذا التطبيق.</li>
+            <li>اضغط «تثبيت»، ثم افتح تطبيق مسار.</li>
+          </ol>
+          <p class="note">قد تختلف أسماء الخيارات قليلًا حسب نوع الهاتف وإصدار أندرويد. احرص على تنزيل ملف التثبيت من رابط مسار الرسمي فقط.</p>
+        </section>
+
+        <section class="card">
+          <h2>رابط الإصدار الرسمي</h2>
+          <p class="steps">يمكنك فتح صفحة الإصدارات للاطلاع على ملف التطبيق ومعلومات النسخة وأي تحديثات مستقبلية.</p>
+          <p style="margin:16px 0 0">
+            <a class="release-link" href="https://github.com/hamdy20022022-hub/Masar-map/releases/latest" target="_blank" rel="noopener">عرض إصدار مسار على GitHub ↗</a>
+          </p>
+          <p class="note">عند إصدار تحديث جديد، حدّث رقم النسخة ورابط ملف APK في هذه الصفحة حتى يحصل الزوار على النسخة الأحدث.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer>© MASAR — مسار · اكتشف اليمن بطريقتك</footer>
+  </div>
+</body>
+</html>
