@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174d43">
+  <meta name="description" content="مسار — اختر وجهتك: الموقع الرسمي، تطبيق مسار، أو حسابنا على إنستغرام.">
+  <title>مسار | روابطنا الرسمية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#174d43;--green2:#23685a;--cream:#f7f5ef;--ink:#18352f;--muted:#71817b;--gold:#c5a059}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:"Readex Pro",sans-serif;background:radial-gradient(circle at 50% 0%,#e6eee8 0,#f7f5ef 48%,#f1eee5 100%);color:var(--ink);display:grid;place-items:center;padding:24px}
+    .card{width:min(100%,470px);background:rgba(255,255,255,.88);border:1px solid rgba(23,77,67,.10);border-radius:28px;padding:34px 25px 25px;text-align:center;box-shadow:0 22px 70px rgba(23,77,67,.12)}
+    .logo{width:92px;height:92px;object-fit:contain;margin:0 auto 15px;display:block}
+    .eyebrow{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:700;margin:0 0 9px}
+    h1{font-size:32px;margin:0;color:var(--green);font-weight:700}
+    .subtitle{font-size:14px;line-height:1.9;color:var(--muted);margin:10px auto 27px;max-width:320px}
+    .links{display:grid;gap:12px}
+    .link{min-height:64px;padding:14px 17px;border-radius:17px;text-decoration:none;display:flex;align-items:center;gap:13px;text-align:right;border:1px solid rgba(23,77,67,.12);background:#fff;color:var(--green);transition:transform .18s,box-shadow .18s}
+    .link:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(23,77,67,.10)}
+    .link.primary{background:var(--green);color:#fff;border-color:var(--green)}
+    .icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:rgba(23,77,67,.08);font-size:20px}
+    .primary .icon{background:rgba(255,255,255,.14)}
+    .label{font-size:15px;font-weight:600;display:block}
+    .hint{font-size:11px;opacity:.72;display:block;margin-top:4px}
+    .arrow{margin-right:auto;font-size:20px;opacity:.7}
+    footer{font-size:11px;color:#8a9892;margin-top:25px}
+    footer span{color:var(--gold)}
+    @media(max-width:380px){.card{padding:28px 18px 22px}h1{font-size:28px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="../logo-green.png" alt="شعار مسار" onerror="this.style.display='none'">
+    <p class="eyebrow">اكتشف اليمن بطريقتك</p>
+    <h1>أهلاً بك في مسار</h1>
+    <p class="subtitle">اختر ما تريد زيارته، وانطلق لاكتشاف وجهتك التالية.</p>
+
+    <nav class="links" aria-label="روابط مسار الرسمية">
+      <a class="link primary" href="https://masar-ym.vercel.app/" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">⌂</span>
+        <span><span class="label">زيارة الموقع الرسمي</span><span class="hint">اكتشف الوجهات والأماكن في اليمن</span></span>
+        <span class="arrow" aria-hidden="true">←</span>
+      </a>
+      <a class="link" href="https://masar-ym.vercel.app/download/" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">↓</span>
+        <span><span class="label">تحميل تطبيق مسار</span><span class="hint">حمّل التطبيق على هاتفك</span></span>
+        <span class="arrow" aria-hidden="true">←</span>
+      </a>
+      <a class="link" href="https://www.instagram.com/masar__ye/" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">◎</span>
+        <span><span class="label">إنستغرام مسار</span><span class="hint">تابع حسابنا الرسمي</span></span>
+        <span class="arrow" aria-hidden="true">←</span>
+      </a>
+    </nav>
+    <footer>مسار <span>•</span> بوابتك لاكتشاف اليمن</footer>
+  </main>
+</body>
+</html>
