@@ -8,9 +8,9 @@
   const cfg = () => { try { return {...(window.MASAR_SUPABASE_CONFIG||{}), ...(JSON.parse(localStorage.getItem('masar-supabase-config')||'{}'))}; } catch { return window.MASAR_SUPABASE_CONFIG || {}; } };
   const bucket = () => cfg().imagesBucket || 'masar-images';
   let client = null, user = null, section = 'dashboard';
-  let destinations = [], governorates = [], categories = [], images = [], siteImages = [], reviews = [], settings = {};
-  let siteImagesError = '', reviewsError = '', settingsError = '';
-  let G = null, mgrDest = '', revFilter = 'all', busy = false;
+  let destinations = [], governorates = [], categories = [], images = [], siteImages = [], reviews = [], articles = [], settings = {};
+  let siteImagesError = '', reviewsError = '', settingsError = '', articlesError = '';
+  let G = null, S1 = null, mgrDest = '', revFilter = 'all', busy = false;
   const ready = () => { const c = cfg(); return !!(window.supabase && c.url && !c.url.includes('YOUR-PROJECT') && c.anonKey && !c.anonKey.includes('YOUR_SUPABASE')); };
   const btn = (label, action, cls = 'secondary') => `<button class="btn ${cls}" data-action="${action}">${label}</button>`;
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
@@ -32,7 +32,7 @@
   const showError = e => { toast('', 0); alert('تعذر تنفيذ العملية: ' + friendly(e)); };
   async function guarded(fn) { if (busy) return; busy = true; try { await fn(); } catch (err) { showError(err); } finally { busy = false; toast('', 0); } }
 
-  /* ───────── الدخول ───────── */
+  /* -- الدخول -- */
   function login(message = '') {
     const c = cfg(), hasCfg = ready();
     root.innerHTML = `<div class="login"><form class="login-box" id="loginForm"><img src="logo-green.png" alt=""><h1>لوحة تحكم مسار</h1><p>سجّل الدخول بحساب المدير</p>
@@ -76,7 +76,8 @@
       client.from('destination_images').select('*').order('created_at'),
       client.from('site_images').select('*').eq('section', 'hero').order('sort_order').order('created_at'),
       client.from('reviews').select('*').order('created_at', { ascending: false }).limit(1000),
-      client.from('site_settings').select('*')
+      client.from('site_settings').select('*'),
+      client.from('articles').select('*').order('published_at', { ascending: false })
     ]);
     const names = ['المواقع السياحية', 'المحافظات', 'التصنيفات', 'صور المواقع'];
     for (let i = 0; i < 4; i++) if (q[i].error) throw new Error(`تعذر تحميل ${names[i]}: ${q[i].error.message}`);
@@ -85,9 +86,10 @@
     reviewsError = q[5].error ? q[5].error.message : ''; reviews = q[5].error ? [] : (q[5].data || []);
     settingsError = q[6].error ? q[6].error.message : ''; settings = {};
     (q[6].data || []).forEach(r => { settings[r.key] = r.value; });
+    articlesError = q[7].error ? q[7].error.message : ''; articles = q[7].error ? [] : (q[7].data || []);
   }
 
-  /* ───────── الصور: ضغط، رفع، حذف ───────── */
+  /* -- الصور: ضغط، رفع، حذف -- */
   async function compress(file, max = 1800, qlt = .85) {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type) || !window.createImageBitmap) return file;
     try {
@@ -114,7 +116,7 @@
   const validUrl = u => /^https?:\/\/\S+$/i.test(u);
   async function insertRows(table, rows) { if (!rows.length) return; const { error } = await client.from(table).insert(rows); if (error) throw error; }
 
-  /* ───────── عناصر الواجهة ───────── */
+  /* -- عناصر الواجهة -- */
   const nm = row => row.name || row.name_ar || row.title || row.id;
   const destName = id => { const d = destinations.find(x => x.slug === id || x.id === id); return d ? d.name : id; };
   const govName = id => governorates.find(g => g.id === id)?.name || '—';
@@ -122,7 +124,7 @@
   const imgCount = id => images.filter(i => i.destination_id === id).length;
   const fmtDate = s => String(s || '').slice(0, 10);
   const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-  const MENU = [['dashboard', 'لوحة المعلومات'], ['destinations', 'المواقع السياحية'], ['images', 'صور المواقع'], ['hero', 'صور الصفحة الرئيسية'], ['governorates', 'المحافظات'], ['categories', 'التصنيفات'], ['reviews', 'التقييمات والتعليقات'], ['settings', 'الإعدادات والاستيراد']];
+  const MENU = [['dashboard', 'لوحة المعلومات'], ['destinations', 'المواقع السياحية'], ['images', 'صور المواقع'], ['hero', 'صور الصفحة الرئيسية'], ['governorates', 'المحافظات'], ['categories', 'التصنيفات'], ['articles', 'المقالات'], ['reviews', 'التقييمات والتعليقات'], ['settings', 'الإعدادات والاستيراد']];
   function shell(content, title) {
     const pend = reviews.length;
     return `<div class="layout"><aside class="sidebar" id="side"><div class="brand"><img src="logo-white.png" alt=""><div><b>مسار MASAR</b><small>إدارة الموقع — متصل بقاعدة البيانات</small></div></div><div class="menu">${MENU.map(([id, label]) => `<button class="${section === id ? 'active' : ''}" data-section="${id}">${label}${id === 'reviews' && pend ? ` <span class="badge">${pend}</span>` : ''}</button>`).join('')}</div><div class="bottom"><a class="back" href="index.html">← فتح الموقع</a><button class="menu" data-action="logout" style="margin-top:12px;background:transparent;color:#f5caca;border:0;text-align:right;width:100%;padding:10px">تسجيل الخروج</button></div></aside><section class="main"><div class="topbar"><div style="display:flex;align-items:center;gap:14px"><button class="mobile-menu" data-action="mobile">☰</button><h1>${title}</h1></div><div class="user"><span>${esc(user?.email || 'مدير مسار')}</span><span class="avatar">م</span></div></div><div class="content">${content}</div></section></div><div id="modal" class="modal"></div>`;
@@ -133,9 +135,10 @@
     if (!siteImages.length) tips.push('لم تضف صورًا مخصصة للصفحة الرئيسية بعد (يستخدم الموقع الصور الافتراضية).');
     if (settingsError) tips.push('جدول إعدادات الموقع غير متاح: ' + settingsError);
     if (reviewsError) tips.push('جدول التقييمات غير متاح: ' + reviewsError);
+    if (articlesError) tips.push('جدول المقالات غير متاح: ' + articlesError);
     const avg = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : '—';
     return `<div class="notice">هذه اللوحة متصلة مباشرة بقاعدة بيانات Supabase. كل عمليات الحفظ تمر عبر تسجيل الدخول وسياسات RLS.</div>${tips.map(t => `<div class="notice warn">${esc(t)}</div>`).join('')}
-    <div class="grid stats"><div class="stat"><small>المواقع السياحية</small><strong>${destinations.length}</strong></div><div class="stat"><small>منشور</small><strong>${destinations.filter(x => x.published).length}</strong></div><div class="stat"><small>مسودات</small><strong>${destinations.filter(x => !x.published).length}</strong></div><div class="stat"><small>المحافظات</small><strong>${governorates.length}</strong></div><div class="stat"><small>صور المواقع</small><strong>${images.length}</strong></div><div class="stat"><small>صور الرئيسية</small><strong>${siteImages.length}</strong></div><div class="stat"><small>تقييمات الزوار</small><strong>${reviews.length}</strong></div><div class="stat"><small>متوسط التقييم</small><strong>${avg}</strong></div></div>
+    <div class="grid stats"><div class="stat"><small>المواقع السياحية</small><strong>${destinations.length}</strong></div><div class="stat"><small>منشور</small><strong>${destinations.filter(x => x.published).length}</strong></div><div class="stat"><small>مسودات</small><strong>${destinations.filter(x => !x.published).length}</strong></div><div class="stat"><small>المحافظات</small><strong>${governorates.length}</strong></div><div class="stat"><small>صور المواقع</small><strong>${images.length}</strong></div><div class="stat"><small>صور الرئيسية</small><strong>${siteImages.length}</strong></div><div class="stat"><small>تقييمات الزوار</small><strong>${reviews.length}</strong></div><div class="stat"><small>متوسط التقييم</small><strong>${avg}</strong></div><div class="stat"><small>المقالات</small><strong>${articles.length}</strong></div></div>
     <div class="panel list"><div class="toolbar"><h2>أحدث المواقع السياحية</h2>${btn('＋ إضافة موقع', 'add-destinations', 'primary')}</div>${destinations.slice(0, 8).map(d => `<div class="list-item"><span>${esc(d.name)}</span><span class="badge">${d.published ? 'منشور' : 'مسودة'}</span></div>`).join('') || '<div class="empty">لا توجد مواقع في قاعدة البيانات بعد.</div>'}</div>`;
   }
 
@@ -143,8 +146,9 @@
   function listSection(type) {
     const cfgs = {
       destinations: { title: 'المواقع السياحية', add: 'إضافة موقع', heads: ['الصورة', 'اسم الموقع', 'المحافظة', 'التصنيف', 'الصور', 'الحالة', 'إجراءات'], rows: destinations },
-      governorates: { title: 'المحافظات', add: 'إضافة محافظة', heads: ['المحافظة', 'بالإنجليزية', 'المركز', 'عدد المواقع', 'إجراءات'], rows: governorates },
-      categories: { title: 'التصنيفات', add: 'إضافة تصنيف', heads: ['التصنيف', 'بالإنجليزية', 'عدد المواقع', 'إجراءات'], rows: categories }
+      governorates: { title: 'المحافظات', add: 'إضافة محافظة', heads: ['الصورة', 'المحافظة', 'بالإنجليزية', 'المركز', 'عدد المواقع', 'إجراءات'], rows: governorates },
+      categories: { title: 'التصنيفات', add: 'إضافة تصنيف', heads: ['التصنيف', 'بالإنجليزية', 'عدد المواقع', 'إجراءات'], rows: categories },
+      articles: { title: 'المقالات', add: 'إضافة مقال', heads: ['الصورة', 'العنوان', 'التاريخ', 'الحالة', 'إجراءات'], rows: articles }
     }[type];
     return `<div class="toolbar"><h2>${cfgs.title} <span class="badge">${cfgs.rows.length}</span></h2><div class="tools"><input class="input search" id="search" placeholder="بحث…">${btn('＋ ' + cfgs.add, 'add-' + type, 'primary')}</div></div><div class="panel table-wrap"><table class="table"><thead><tr>${cfgs.heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${cfgs.rows.map(x => rowHtml(x, type)).join('') || `<tr><td colspan="8"><div class="empty">لا توجد بيانات</div></td></tr>`}</tbody></table></div>`;
   }
@@ -153,10 +157,11 @@
       const cover = x.image_url || images.find(i => i.destination_id === x.id)?.image_url;
       return `<tr data-search="${esc(x.name + ' ' + (x.name_en || ''))}"><td>${cover ? `<img class="thumb" src="${esc(cover)}" alt="">` : '<span class="thumb ph">—</span>'}</td><td><b>${esc(x.name)}</b><div style="font-size:11px;color:#888">${esc(x.name_en || '')}</div></td><td>${esc(govName(x.governorate_id))}</td><td>${esc(catName(x.category_id))}</td><td><span class="badge">${imgCount(x.id) || (x.image_url ? 1 : 0)} صورة</span></td><td><span class="badge">${x.published ? 'منشور' : 'مسودة'}</span></td><td class="actions"><button class="mini" data-edit="destinations" data-id="${x.id}">تعديل</button><button class="mini" data-toggle-publish="${x.id}">${x.published ? 'إخفاء' : 'نشر'}</button><button class="mini" data-delete="destinations" data-id="${x.id}">حذف</button></td></tr>`;
     }
+    if (type === 'articles') return `<tr data-search="${esc(x.title)}"><td>${x.image_url ? `<img class="thumb" src="${esc(x.image_url)}" alt="">` : '<span class="thumb ph">—</span>'}</td><td><b>${esc(x.title)}</b><div style="font-size:11px;color:#888">${esc(x.slug)}</div></td><td>${esc(fmtDate(x.published_at))}</td><td><span class="badge">${x.published ? 'منشور' : 'مسودة'}</span></td><td class="actions"><button class="mini" data-edit="articles" data-id="${x.id}">تعديل</button><button class="mini" data-toggle-article="${x.id}">${x.published ? 'إخفاء' : 'نشر'}</button><button class="mini danger" data-delete="articles" data-id="${x.id}">حذف</button></td></tr>`;
     const used = type === 'governorates' ? destinations.filter(d => d.governorate_id === x.id).length : destinations.filter(d => d.category_id === x.id).length;
     const act = `<td class="actions"><button class="mini" data-edit="${type}" data-id="${x.id}">تعديل</button><button class="mini" data-delete="${type}" data-id="${x.id}">حذف</button></td>`;
     return type === 'governorates'
-      ? `<tr data-search="${esc(x.name + ' ' + (x.name_en || ''))}"><td><b>${esc(x.name)}</b></td><td>${esc(x.name_en || '—')}</td><td>${esc(x.capital || '—')}</td><td><span class="badge">${used}</span></td>${act}</tr>`
+      ? `<tr data-search="${esc(x.name + ' ' + (x.name_en || ''))}"><td>${x.image_url ? `<img class="thumb" src="${esc(x.image_url)}" alt="">` : '<span class="badge">افتراضية</span>'}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.name_en || '—')}</td><td>${esc(x.capital || '—')}</td><td><span class="badge">${used}</span></td>${act}</tr>`
       : `<tr data-search="${esc(x.name + ' ' + (x.name_en || ''))}"><td><b>${esc(x.name)}</b></td><td>${esc(x.name_en || '—')}</td><td><span class="badge">${used}</span></td>${act}</tr>`;
   }
 
@@ -164,10 +169,10 @@
   const area = (label, n, value = '', rows = 4) => `<div class="field full"><label>${label}</label><textarea class="textarea" name="${n}" rows="${rows}">${esc(value || '')}</textarea></div>`;
   const select = (label, n, rows, value) => `<div class="field"><label>${label}</label><select class="select" name="${n}"><option value="">— اختر —</option>${rows.map(r => `<option value="${r.id}" ${r.id === value ? 'selected' : ''}>${esc(nm(r))}</option>`).join('')}</select></div>`;
 
-  /* ───────── نموذج الإضافة/التعديل ───────── */
+  /* -- نموذج الإضافة/التعديل -- */
   function form(type, id) {
-    const editing = !!id; G = null;
-    const x = (type === 'destinations' ? destinations : type === 'governorates' ? governorates : categories).find(r => r.id === id) || {};
+    const editing = !!id; G = null; S1 = null;
+    const x = (type === 'destinations' ? destinations : type === 'governorates' ? governorates : type === 'articles' ? articles : categories).find(r => r.id === id) || {};
     let html = '';
     if (type === 'destinations') {
       html = field('اسم الموقع (عربي)', 'name', x.name, { required: true }) + field('الاسم بالإنجليزية', 'name_en', x.name_en, { dir: 'ltr' })
@@ -177,21 +182,44 @@
         + field('عدد الزوار', 'visitors', x.visitors, { ph: 'مثل: +50 ألف سنويًا' }) + field('أوقات الزيارة', 'hours', x.hours, { ph: 'مثل: 8 ص – 5 م' })
         + field('رسوم الدخول', 'fee', x.fee, { ph: 'مثل: مجانًا' }) + field('أفضل وقت للزيارة', 'best_time', x.best_time, { ph: 'مثل: أكتوبر – مارس' })
         + field('إمكانية الوصول', 'access', x.access) + field('الإقامة القريبة', 'stay', x.stay)
-        + field('معرّف الرابط (إنجليزي، اختياري ولا يُغيَّر بعد الحفظ)', 'slug', x.slug, { readonly: editing && !!x.slug, dir: 'ltr', ph: 'مثل: old-sanaa' })
+        + field('معرّف الرابط (إنجليزي، اختياري ولا يُغيَّر بعد الحفظ)', 'slug', x.slug, { readonly: editing && !!x.slug, dir: 'ltr', ph: 'مثل: old-sanaa' })
         + field('الصورة الرئيسية (الغلاف) — رابط، أو اتركه فارغًا ليُختار من المعرض', 'image_url', x.image_url, { full: true })
-        + `<div class="field"><label>حالة النشر</label><select class="select" name="published"><option value="false" ${!x.published ? 'selected' : ''}>مسودة</option><option value="true" ${x.published ? 'selected' : ''}>منشور</option></select></div><div class="field full"><label>معرض الصور — ارفع عدة صور دفعة واحدة، وتُقلَّب تلقائيًا في الموقع</label><div id="galleryBox"></div></div>`;
+        + `<div class="field"><label>حالة النشر</label><select class="select" name="published"><option value="false" ${!x.published ? 'selected' : ''}>مسودة</option><option value="true" ${x.published ? 'selected' : ''}>منشور</option></select></div><div class="field full"><label>معرض الصور — ارفع عدة صور دفعة واحدة، وتُقلَّب تلقائيًا في الموقع</label><div id="galleryBox"></div></div>`;
       G = { existing: id ? images.filter(i => i.destination_id === id) : [], removed: new Set(), files: [], urls: [] };
     } else if (type === 'governorates') {
-      html = field('اسم المحافظة', 'name', x.name, { required: true }) + field('بالإنجليزية', 'name_en', x.name_en, { dir: 'ltr' }) + field('مركز المحافظة', 'capital', x.capital) + field('المعرّف (إنجليزي، لا يُغيَّر)', 'slug', x.slug, { readonly: editing && !!x.slug, dir: 'ltr' }) + area('وصف', 'description', x.description, 3);
+      html = field('اسم المحافظة', 'name', x.name, { required: true }) + field('بالإنجليزية', 'name_en', x.name_en, { dir: 'ltr' }) + field('مركز المحافظة', 'capital', x.capital) + field('المعرّف (إنجليزي، لا يُغيَّر)', 'slug', x.slug, { readonly: editing && !!x.slug, dir: 'ltr' }) + area('وصف', 'description', x.description, 3) + imgField('صورة المحافظة (تظهر في بطاقتها وصفحتها؛ اتركها فارغة لاستخدام الصورة الافتراضية)', x.image_url);
+    } else if (type === 'articles') {
+      html = field('عنوان المقال', 'title', x.title, { required: true, full: true })
+        + field('معرّف الرابط (إنجليزي، اختياري ولا يُغيَّر بعد الحفظ)', 'slug', x.slug, { readonly: editing && !!x.slug, dir: 'ltr', ph: 'مثل: best-places-yemen' })
+        + field('تاريخ النشر', 'published_at', x.published_at || new Date().toISOString().slice(0, 10), { type: 'date' })
+        + area('ملخص قصير (يظهر في قائمة المقالات)', 'summary', x.summary, 3)
+        + area('نص المقال — افصل بين الفقرات بسطر فارغ', 'body', x.body, 14)
+        + `<div class="field full"><label>الوجهات المذكورة في المقال (اختياري — اضغط Ctrl/⌘ لاختيار أكثر من وجهة)</label><select class="select" name="related" multiple size="7">${destinations.map(d => { const v = d.slug || d.id; return `<option value="${esc(v)}" ${(x.related || []).includes(v) ? 'selected' : ''}>${esc(d.name)}</option>`; }).join('')}</select></div>`
+        + imgField('صورة المقال (الغلاف)', x.image_url)
+        + `<div class="field"><label>حالة النشر</label><select class="select" name="published"><option value="false" ${!x.published ? 'selected' : ''}>مسودة</option><option value="true" ${x.published ? 'selected' : ''}>منشور</option></select></div>`;
     } else {
-      html = field('اسم التصنيف', 'name', x.name, { required: true }) + field('بالإنجليزية', 'name_en', x.name_en, { dir: 'ltr' }) + field('المعرّف (إنجليزي، لا يُغيَّر)', 'slug', x.slug, { readonly: editing && !!x.slug, dir: 'ltr' });
+      html = field('اسم التصنيف', 'name', x.name, { required: true }) + field('بالإنجليزية', 'name_en', x.name_en, { dir: 'ltr' }) + field('المعرّف (إنجليزي، لا يُغيَّر)', 'slug', x.slug, { readonly: editing && !!x.slug, dir: 'ltr' });
     }
-    const label = type === 'destinations' ? 'موقع سياحي' : type === 'governorates' ? 'محافظة' : 'تصنيف';
+    const label = type === 'destinations' ? 'موقع سياحي' : type === 'governorates' ? 'محافظة' : type === 'articles' ? 'مقال' : 'تصنيف';
     document.getElementById('modal').innerHTML = `<div class="dialog"><div class="dialog-head"><b>${editing ? 'تعديل' : 'إضافة'} ${label}</b><button data-action="close">×</button></div><form id="editForm" data-type="${type}" data-id="${id || ''}"><div class="dialog-body"><div class="form-grid">${html}</div></div><div class="modal-foot"><button class="btn primary">حفظ</button><button type="button" class="btn secondary" data-action="close">إلغاء</button></div></form></div>`;
     document.getElementById('modal').classList.add('open');
     if (G) paintGallery();
+    if (S1) paintOne();
   }
-  function closeModal() { if (G) { G.files.forEach(f => URL.revokeObjectURL(f.preview)); G = null; } document.getElementById('modal')?.classList.remove('open'); }
+  function closeModal() { if (S1 && S1.preview) URL.revokeObjectURL(S1.preview); S1 = null; if (G) { G.files.forEach(f => URL.revokeObjectURL(f.preview)); G = null; } document.getElementById('modal')?.classList.remove('open'); }
+  /* حقل صورة واحدة (المحافظات والمقالات) */
+  const imgField = (label, url) => { S1 = { url: url || '', file: null, preview: '', old: url || '' }; return `<div class="field full"><label>${label}</label><div id="oneImg"></div></div>`; };
+  function paintOne() {
+    const box = document.getElementById('oneImg'); if (!box || !S1) return;
+    const src = S1.preview || S1.url;
+    box.innerHTML = `${src ? `<img src="${esc(src)}" alt="" style="max-width:100%;max-height:190px;border-radius:12px;display:block;margin-bottom:10px">` : '<div class="muted" style="margin-bottom:10px">لا توجد صورة</div>'}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn secondary">اختيار صورة<input type="file" id="oneFile" accept="image/*" hidden></label>${src ? '<button type="button" class="btn secondary" data-one-clear="1">إزالة الصورة</button>' : ''}<input class="input" id="oneUrl" type="url" placeholder="أو الصق رابط صورة https://…" style="flex:1;min-width:200px" value="${S1.file ? '' : esc(S1.url)}"></div>`;
+  }
+  async function resolveOne(folder) {
+    if (!S1) return null;
+    if (S1.file) return await uploadImage(S1.file, folder);
+    const u = (S1.url || '').trim(); if (u && !validUrl(u)) throw new Error('رابط الصورة غير صحيح (يجب أن يبدأ بـ https://).');
+    return u || null;
+  }
   const coverInput = () => document.querySelector('#editForm [name=image_url]');
   function paintGallery() {
     const box = document.getElementById('galleryBox'); if (!box || !G) return;
@@ -211,7 +239,7 @@
     if (bad.length) alert('تم تجاهل:\n' + bad.join('\n')); paintGallery();
   }
 
-  /* ───────── الحفظ ───────── */
+  /* -- الحفظ -- */
   const txt = (f, k) => { const v = String(f.get(k) ?? '').trim(); return v === '' ? null : v; };
   async function saveDestination(formEl) {
     const id = formEl.dataset.id, f = new FormData(formEl), now = new Date().toISOString(), destId = id || uid(), uploaded = [];
@@ -235,16 +263,33 @@
     if (gone.length) { const { error } = await client.from('destination_images').delete().in('id', gone.map(r => r.id)); if (error) throw error; await removeFiles(gone.map(r => r.image_url).filter(u => u !== o.image_url)); }
     await insertRows('destination_images', newUrls.map(u => ({ id: uid(), destination_id: destId, image_url: u, created_at: now })));
   }
+  async function saveArticle(formEl) {
+    const id = formEl.dataset.id, f = new FormData(formEl), now = new Date().toISOString();
+    const title = String(f.get('title') || '').trim(); if (!title) throw new Error('عنوان المقال مطلوب.');
+    const body = String(f.get('body') || '').trim(); if (body.length < 20) throw new Error('نص المقال قصير جدًا (20 حرفًا على الأقل).');
+    const o = { title, summary: txt(f, 'summary'), body, related: f.getAll('related').map(String).filter(Boolean),
+      published: f.get('published') === 'true', published_at: txt(f, 'published_at') || now.slice(0, 10), updated_at: now };
+    if (!id) o.slug = slugify(txt(f, 'slug')) || ('a-' + Date.now().toString(36));
+    const newImg = await resolveOne('articles'); o.image_url = newImg;
+    const r = id ? await client.from('articles').update(o).eq('id', id) : await client.from('articles').insert(o);
+    if (r.error) { if (S1?.file && newImg) await removeFiles([newImg]); throw r.error; }
+    if (S1?.old && S1.old !== newImg) await removeFiles([S1.old]);
+  }
   async function saveForm(formEl) {
     const type = formEl.dataset.type, id = formEl.dataset.id;
     if (type === 'destinations') await saveDestination(formEl);
+    else if (type === 'articles') await saveArticle(formEl);
     else {
       const f = new FormData(formEl), name = String(f.get('name') || '').trim(); if (!name) throw new Error('الاسم مطلوب.');
       const o = type === 'governorates'
         ? { name, name_en: txt(f, 'name_en'), capital: txt(f, 'capital'), description: txt(f, 'description') }
         : { name, name_en: txt(f, 'name_en') };
+      let newImg = null;
+      if (type === 'governorates') { newImg = await resolveOne('governorates'); o.image_url = newImg; }
       if (!id) o.slug = slugify(txt(f, 'slug') || txt(f, 'name_en')) || null;
-      const r = id ? await client.from(type).update(o).eq('id', id) : await client.from(type).insert(o); if (r.error) throw r.error;
+      const r = id ? await client.from(type).update(o).eq('id', id) : await client.from(type).insert(o);
+      if (r.error) { if (type === 'governorates' && S1?.file && newImg) await removeFiles([newImg]); throw r.error; }
+      if (type === 'governorates' && S1?.old && S1.old !== newImg) await removeFiles([S1.old]);
     }
     closeModal(); await loadData(); render(); toast('تم الحفظ ✓', 2000);
   }
@@ -255,11 +300,18 @@
       await client.from('destination_images').delete().eq('destination_id', id);
       const { error } = await client.from('destinations').delete().eq('id', id); if (error) throw error;
       await removeFiles([...urls, cover].filter(Boolean));
+    } else if (type === 'articles') {
+      if (!confirm('هل تريد حذف هذا المقال نهائيًا؟')) return;
+      const row = articles.find(r => r.id === id);
+      const { error } = await client.from('articles').delete().eq('id', id); if (error) throw error;
+      if (row?.image_url) await removeFiles([row.image_url]);
     } else if (type === 'governorates' || type === 'categories') {
       const key = type === 'governorates' ? 'governorate_id' : 'category_id', n = destinations.filter(d => d[key] === id).length;
       if (n) return alert(`لا يمكن الحذف: مرتبط بـ ${n} موقعًا. غيّر محافظة/تصنيف هذه المواقع أولًا.`);
       if (!confirm('هل أنت متأكد من الحذف؟')) return;
+      const imgRow = (type === 'governorates' ? governorates : categories).find(r => r.id === id);
       const { error } = await client.from(type).delete().eq('id', id); if (error) throw error;
+      if (imgRow?.image_url) await removeFiles([imgRow.image_url]);
     } else {
       if (!confirm('هل أنت متأكد من الحذف؟')) return;
       const table = type === 'images' ? 'destination_images' : type === 'hero' ? 'site_images' : type, row = (type === 'images' ? images : type === 'hero' ? siteImages : []).find(r => r.id === id);
@@ -270,7 +322,9 @@
   }
   async function togglePublish(id) { const x = destinations.find(d => d.id === id); const { error } = await client.from('destinations').update({ published: !x.published, updated_at: new Date().toISOString() }).eq('id', id); if (error) throw error; await loadData(); render(); }
 
-  /* ───────── صور المواقع ───────── */
+  async function toggleArticle(id) { const x = articles.find(a => a.id === id); const { error } = await client.from('articles').update({ published: !x.published, updated_at: new Date().toISOString() }).eq('id', id); if (error) throw error; await loadData(); render(); }
+
+  /* -- صور المواقع -- */
   function imagesSection() {
     const rows = images.filter(i => !mgrDest || i.destination_id === mgrDest), d = destinations.find(x => x.id === mgrDest), cover = d?.image_url;
     const tile = (src, label, inner, cls = '') => `<div class="g-item big ${cls}"><img src="${esc(src)}" alt="" loading="lazy">${label ? `<span class="g-name">${esc(label)}</span>` : ''}${inner}</div>`;
@@ -288,7 +342,7 @@
     await loadData(); render(); toast(`تمت إضافة ${out.length} صورة ✓`, 2500);
   }
 
-  /* ───────── صور الصفحة الرئيسية ───────── */
+  /* -- صور الصفحة الرئيسية -- */
   const heroSorted = () => [...siteImages].sort((a, b) => (a.sort_order - b.sort_order) || String(a.created_at).localeCompare(String(b.created_at)));
   function heroSection() {
     const list = heroSorted();
@@ -311,51 +365,63 @@
     await loadData(); render();
   }
 
-  /* ───────── التقييمات ───────── */
+  /* -- التقييمات -- */
   function reviewsSection() {
     const rows = reviews.filter(r => revFilter === 'all' || (revFilter === 'hidden' ? !r.approved : r.approved));
     return `<div class="toolbar"><h2>التقييمات والتعليقات <span class="badge">${reviews.length}</span></h2><div class="tools"><input class="input search" id="search" placeholder="بحث في الاسم أو التعليق…"><select class="select" id="revFilter"><option value="all" ${revFilter === 'all' ? 'selected' : ''}>الكل</option><option value="visible" ${revFilter === 'visible' ? 'selected' : ''}>ظاهرة</option><option value="hidden" ${revFilter === 'hidden' ? 'selected' : ''}>مخفية</option></select></div></div>
     ${reviewsError ? `<div class="notice warn">${esc(reviewsError)}</div>` : ''}<div class="panel table-wrap"><table class="table"><thead><tr><th>الموقع</th><th>الاسم</th><th>التقييم</th><th>التعليق</th><th>التاريخ</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>${rows.map(r => `<tr data-search="${esc(r.name + ' ' + r.comment + ' ' + destName(r.destination_id))}"><td>${esc(destName(r.destination_id))}</td><td><b>${esc(r.name)}</b></td><td style="color:#c58a2b;white-space:nowrap">${stars(r.rating)}</td><td style="max-width:320px">${esc(r.comment)}</td><td>${esc(fmtDate(r.created_at))}</td><td><span class="badge">${r.approved ? 'ظاهر' : 'مخفي'}</span></td><td class="actions"><button class="mini" data-rev-toggle="${r.id}">${r.approved ? 'إخفاء' : 'إظهار'}</button><button class="mini danger" data-delete="reviews" data-id="${r.id}">حذف</button></td></tr>`).join('') || '<tr><td colspan="7"><div class="empty">لا توجد تقييمات.</div></td></tr>'}</tbody></table></div>`;
   }
 
-  /* ───────── الإعدادات والاستيراد ───────── */
+  /* -- الإعدادات والاستيراد -- */
   const SET = [['phone', 'الهاتف الأساسي (للاتصال)', '+967772989194'], ['phone_display', 'الهاتف الأساسي (للعرض)', '00967772989194'], ['whatsapp', 'واتساب الأساسي (بدون + أو أصفار)', '967772989194'],
     ['phone2', 'الهاتف الثاني (للاتصال)', '+967780788105'], ['phone_display2', 'الهاتف الثاني (للعرض)', '00967780788105'], ['whatsapp2', 'واتساب الثاني', '967780788105'],
-    ['email', 'البريد الإلكتروني', 'info@msar-ye.com'], ['instagram', 'رابط إنستغرام', 'https://www.instagram.com/…'], ['instagram_handle', 'اسم الحساب في إنستغرام', '@masar.ym.2026']];
+    ['email', 'البريد الإلكتروني', 'info@msar-ye.com']];
+  const SOC = [['instagram', 'إنستغرام — الرابط', 'https://www.instagram.com/…'], ['instagram_handle', 'إنستغرام — اسم الحساب', '@masar.ym.2026'], ['facebook', 'فيسبوك', 'https://www.facebook.com/…'], ['x', 'إكس (تويتر)', 'https://x.com/…'], ['youtube', 'يوتيوب', 'https://www.youtube.com/@…'], ['tiktok', 'تيك توك', 'https://www.tiktok.com/@…'], ['snapchat', 'سناب شات', 'https://www.snapchat.com/add/…'], ['telegram', 'تيليجرام', 'https://t.me/…'], ['linkedin', 'لينكدإن', 'https://www.linkedin.com/company/…'],
+    ['custom1_label', 'رابط إضافي 1 — الاسم', 'مثل: موقعنا'], ['custom1_url', 'رابط إضافي 1 — الرابط', 'https://…'], ['custom2_label', 'رابط إضافي 2 — الاسم', ''], ['custom2_url', 'رابط إضافي 2 — الرابط', 'https://…'], ['custom3_label', 'رابط إضافي 3 — الاسم', ''], ['custom3_url', 'رابط إضافي 3 — الرابط', 'https://…']];
+  const SOC_URLS = ['instagram', 'facebook', 'x', 'youtube', 'tiktok', 'snapchat', 'telegram', 'linkedin', 'custom1_url', 'custom2_url', 'custom3_url'];
   function settingsSection() {
     return `<div class="toolbar"><h2>الإعدادات والاستيراد</h2></div>${settingsError ? `<div class="notice warn">${esc(settingsError)}</div>` : ''}
-    <form id="settingsForm" class="panel pad"><h3 style="margin-top:0">وسائل التواصل (تظهر في الموقع كله والمساعد الذكي)</h3><div class="form-grid">${SET.map(([k, l, ph]) => field(l, k, settings[k] ?? '', { dir: 'ltr', ph })).join('')}</div>
-    <h3>مصدر المواقع في الموقع</h3><label style="display:flex;gap:10px;align-items:flex-start;line-height:1.8"><input type="checkbox" name="use_db_only" ${settings.use_db_only === 'true' ? 'checked' : ''} style="margin-top:6px"><span>الاعتماد على قاعدة البيانات فقط — تظهر المواقع المنشورة في «المواقع السياحية» وحدها، ويؤدي حذف أي موقع إلى اختفائه من الموقع. فعّله بعد «استيراد المواقع الجاهزة» فقط، وإلا سيظهر عدد قليل من المواقع.</span></label>
+    <form id="settingsForm" class="panel pad"><h3 style="margin-top:0">وسائل التواصل (تظهر في الموقع كله والمساعد الذكي)</h3><div class="form-grid">${SET.map(([k, l, ph]) => field(l, k, settings[k] ?? '', { dir: k === 'email' || k.startsWith('inst') ? 'ltr' : 'ltr', ph })).join('')}</div>
+    <h3>حسابات التواصل الاجتماعي (اترك أي خانة فارغة لإخفائها من الموقع)</h3><div class="form-grid">${SOC.map(([k, l, ph]) => field(l, k, settings[k] ?? '', { dir: k.endsWith('_label') || k === 'instagram_handle' ? 'auto' : 'ltr', ph })).join('')}</div>
+    <h3>مصدر المواقع والمقالات في الموقع</h3><label style="display:flex;gap:10px;align-items:flex-start;line-height:1.8"><input type="checkbox" name="use_db_only" ${settings.use_db_only === 'true' ? 'checked' : ''} style="margin-top:6px"><span>الاعتماد على قاعدة البيانات فقط — تظهر المواقع والمقالات المنشورة في اللوحة وحدها، ويؤدي حذف أي موقع أو مقال إلى اختفائه من الموقع. فعّله بعد «استيراد المواقع الجاهزة» فقط، وإلا سيظهر عدد قليل من المواقع.</span></label>
     <div style="margin-top:16px"><button class="btn primary">حفظ الإعدادات</button></div></form>
     <div class="panel pad"><h3 style="margin-top:0">استيراد المواقع الجاهزة</h3><p class="muted" style="line-height:1.9;font-size:13px">ينسخ كل المواقع الجاهزة في الموقع (بنصوصها وصورها وإحداثياتها) إلى قاعدة البيانات مرة واحدة، لتعدّلها وتحذفها وتنشرها من اللوحة. المواقع الموجودة مسبقًا لا تُستبدل، وتقييمات الزوار تبقى مرتبطة بها.</p>${btn('استيراد المواقع الجاهزة إلى القاعدة', 'import', 'primary')}</div>`;
   }
   const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src + '?v=' + Date.now(); s.onload = res; s.onerror = () => rej(new Error('تعذر تحميل ' + src)); document.head.appendChild(s); });
   async function importBundled() {
-    if (!confirm('سيتم نسخ المواقع الجاهزة إلى قاعدة البيانات (دون استبدال الموجود). هل تريد المتابعة؟')) return;
-    toast('جارٍ تحميل المواقع الجاهزة…');
+    if (!confirm('سيتم نسخ المواقع والمقالات الجاهزة إلى قاعدة البيانات (دون استبدال الموجود). هل تريد المتابعة؟')) return;
+    toast('جارٍ تحميل المحتوى الجاهز…');
     if (!window.MASAR_DATA) { await loadScript('data.js'); await loadScript('places-data.js'); await loadScript('destination-media.js'); }
-    const B = window.MASAR_DATA; if (!B || !B.destinations) throw new Error('تعذر قراءة بيانات المواقع الجاهزة.');
+    const B = window.MASAR_DATA; if (!B || !B.destinations) throw new Error('تعذر قراءة بيانات الموقع الجاهزة.');
     const absUrl = p => { try { return new URL(p, location.href).href; } catch { return p; } };
     const gId = Object.fromEntries(governorates.filter(g => g.slug).map(g => [g.slug, g.id])), cId = Object.fromEntries(categories.filter(c => c.slug).map(c => [c.slug, c.id]));
-    const have = new Set(destinations.map(d => d.slug).filter(Boolean));
-    const fresh = B.destinations.filter(d => d.id && !have.has(d.id));
-    if (!fresh.length) return alert('كل المواقع الجاهزة موجودة في القاعدة بالفعل.');
+    const have = new Set(destinations.map(d => d.slug).filter(Boolean)), haveArt = new Set(articles.map(a => a.slug));
+    const fresh = B.destinations.filter(d => d.id && !have.has(d.id)), freshArt = (B.articles || []).filter(a => a.slug && !haveArt.has(a.slug));
+    if (!fresh.length && !freshArt.length) return alert('كل المحتوى الجاهز موجود في القاعدة بالفعل.');
     const now = new Date().toISOString();
-    const gal = d => [...new Set([...(d.gallery || []), d.image].filter(Boolean))].map(absUrl);
-    const rows = fresh.map(d => { const g = gal(d); return { slug: d.id, name: d.ar, name_en: d.en || null, description: d.descAr || null, description_en: d.descEn || null, long_description: d.longAr || null,
-      governorate_id: gId[d.gov] || null, category_id: cId[d.category] || null, image_url: g[0] || null, latitude: d.lat ?? null, longitude: d.lng ?? null,
-      visitors: d.visitors || null, hours: d.hours || null, fee: d.fee || null, best_time: d.bestTime || null, access: d.access || null, stay: d.stay || null, published: true, created_at: now, updated_at: now }; });
-    for (let i = 0; i < rows.length; i += 25) { toast(`جارٍ استيراد المواقع ${Math.min(i + 25, rows.length)} من ${rows.length}…`); const { error } = await client.from('destinations').upsert(rows.slice(i, i + 25), { onConflict: 'slug', ignoreDuplicates: true }); if (error) throw error; }
-    const { data: got, error: e2 } = await client.from('destinations').select('id,slug').in('slug', fresh.map(d => d.id)); if (e2) throw e2;
-    const idBySlug = Object.fromEntries(got.map(r => [r.slug, r.id])), imgRows = [];
-    fresh.forEach(d => gal(d).forEach(u => { if (idBySlug[d.id]) imgRows.push({ id: uid(), destination_id: idBySlug[d.id], image_url: u, created_at: now }); }));
-    for (let i = 0; i < imgRows.length; i += 100) { toast('جارٍ استيراد الصور…'); await insertRows('destination_images', imgRows.slice(i, i + 100)); }
+    if (fresh.length) {
+      const gal = d => [...new Set([...(d.gallery || []), d.image].filter(Boolean))].map(absUrl);
+      const rows = fresh.map(d => { const g = gal(d); return { slug: d.id, name: d.ar, name_en: d.en || null, description: d.descAr || null, description_en: d.descEn || null, long_description: d.longAr || null,
+        governorate_id: gId[d.gov] || null, category_id: cId[d.category] || null, image_url: g[0] || null, latitude: d.lat ?? null, longitude: d.lng ?? null,
+        visitors: d.visitors || null, hours: d.hours || null, fee: d.fee || null, best_time: d.bestTime || null, access: d.access || null, stay: d.stay || null, published: true, created_at: now, updated_at: now }; });
+      for (let i = 0; i < rows.length; i += 25) { toast(`جارٍ استيراد المواقع ${Math.min(i + 25, rows.length)} من ${rows.length}…`); const { error } = await client.from('destinations').upsert(rows.slice(i, i + 25), { onConflict: 'slug', ignoreDuplicates: true }); if (error) throw error; }
+      const { data: got, error: e2 } = await client.from('destinations').select('id,slug').in('slug', fresh.map(d => d.id)); if (e2) throw e2;
+      const idBySlug = Object.fromEntries(got.map(r => [r.slug, r.id])), imgRows = [];
+      fresh.forEach(d => gal(d).forEach(u => { if (idBySlug[d.id]) imgRows.push({ id: uid(), destination_id: idBySlug[d.id], image_url: u, created_at: now }); }));
+      for (let i = 0; i < imgRows.length; i += 100) { toast('جارٍ استيراد الصور…'); await insertRows('destination_images', imgRows.slice(i, i + 100)); }
+    }
+    if (freshArt.length) {
+      toast('جارٍ استيراد المقالات…');
+      const aRows = freshArt.map(a => ({ slug: a.slug, title: a.title, summary: a.summary || null, body: (a.body || []).join('\n\n'), image_url: a.image ? absUrl(a.image) : null, related: a.related || [], published: true, published_at: a.date || now.slice(0, 10), created_at: now, updated_at: now }));
+      const { error } = await client.from('articles').upsert(aRows, { onConflict: 'slug', ignoreDuplicates: true }); if (error) throw error;
+    }
     await loadData(); render(); toast('', 0);
-    alert(`تم استيراد ${fresh.length} موقعًا بصورها ✓\nيمكنك الآن تعديلها من «المواقع السياحية». لتختفي المواقع المحذوفة من الموقع فعّل خيار «الاعتماد على قاعدة البيانات فقط» في الإعدادات.`);
+    alert(`تم استيراد ${fresh.length} موقعًا و${freshArt.length} مقالًا ✓\nيمكنك الآن تعديلها من اللوحة. لتختفي المحذوفات من الموقع فعّل «الاعتماد على قاعدة البيانات فقط» في الإعدادات.`);
   }
   async function saveSettings(formEl) {
     const f = new FormData(formEl), now = new Date().toISOString();
-    const rows = SET.map(([k]) => ({ key: k, value: String(f.get(k) || '').trim(), updated_at: now })).filter(r => r.value);
+    for (const k of SOC_URLS) { const v = String(f.get(k) || '').trim(); if (v && !validUrl(v)) throw new Error('الرابط غير صحيح (يجب أن يبدأ بـ https://): ' + k); }
+    const rows = [...SET, ...SOC].map(([k]) => ({ key: k, value: String(f.get(k) || '').trim(), updated_at: now }));
     rows.push({ key: 'use_db_only', value: f.get('use_db_only') ? 'true' : 'false', updated_at: now });
     if (f.get('use_db_only') && destinations.filter(d => d.published).length < 5 && !confirm('عدد المواقع المنشورة في القاعدة قليل. سيظهر في الموقع هذا العدد فقط. هل أنت متأكد؟')) return;
     const { error } = await client.from('site_settings').upsert(rows, { onConflict: 'key' }); if (error) throw error;
@@ -364,11 +430,11 @@
 
   function render() {
     const titles = Object.fromEntries(MENU);
-    const content = { dashboard, destinations: () => listSection('destinations'), governorates: () => listSection('governorates'), categories: () => listSection('categories'), images: imagesSection, hero: heroSection, reviews: reviewsSection, settings: settingsSection }[section]();
+    const content = { dashboard, destinations: () => listSection('destinations'), governorates: () => listSection('governorates'), categories: () => listSection('categories'), articles: () => listSection('articles'), images: imagesSection, hero: heroSection, reviews: reviewsSection, settings: settingsSection }[section]();
     root.innerHTML = shell(content, titles[section]);
   }
 
-  /* ───────── الأحداث ───────── */
+  /* -- الأحداث -- */
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
     try {
@@ -377,13 +443,15 @@
       else if (d.action === 'logout') { await client.auth.signOut(); user = null; login('تم تسجيل الخروج.'); }
       else if (d.action === 'mobile') document.getElementById('side')?.classList.toggle('open');
       else if (d.action === 'close') closeModal();
-      else if (d.action === 'add-destinations' || d.action === 'add-governorates' || d.action === 'add-categories') form(d.action.slice(4));
+      else if (d.action === 'add-destinations' || d.action === 'add-governorates' || d.action === 'add-categories' || d.action === 'add-articles') form(d.action.slice(4));
       else if (d.action === 'import') await guarded(importBundled);
       else if (d.action === 'mgr-addurl') { const u = document.getElementById('mgrUrl').value.trim(); if (!validUrl(u)) return alert('ألصق رابط صورة صحيحًا يبدأ بـ https://'); await guarded(() => addImagesTo(mgrDest, [], [u])); }
       else if (d.action === 'hero-addurl') { const u = document.getElementById('heroUrl').value.trim(); if (!validUrl(u)) return alert('ألصق رابط صورة صحيحًا يبدأ بـ https://'); await guarded(() => addHero([], [u])); }
       else if (d.edit) form(d.edit, d.id);
       else if (d.delete) await guarded(() => remove(d.delete, d.id));
       else if (d.togglePublish) await guarded(() => togglePublish(d.togglePublish));
+      else if (d.toggleArticle) await guarded(() => toggleArticle(d.toggleArticle));
+      else if (d.oneClear) { if (S1) { if (S1.preview) URL.revokeObjectURL(S1.preview); S1.file = null; S1.preview = ''; S1.url = ''; paintOne(); } }
       else if (d.revToggle) { const r = reviews.find(x => x.id === d.revToggle); await guarded(async () => { const { error } = await client.from('reviews').update({ approved: !r.approved }).eq('id', r.id); if (error) throw error; await loadData(); render(); }); }
       else if (d.heroToggle) { const r = siteImages.find(x => x.id === d.heroToggle); await guarded(async () => { const { error } = await client.from('site_images').update({ active: !r.active }).eq('id', r.id); if (error) throw error; await loadData(); render(); }); }
       else if (d.heroMove) await guarded(() => moveHero(d.heroMove, +d.dir));
@@ -397,6 +465,8 @@
   document.addEventListener('change', async e => {
     const t = e.target;
     if (t.id === 'gFiles') { addPendingFiles(t.files); t.value = ''; }
+    else if (t.id === 'oneFile') { const f = t.files[0]; t.value = ''; if (f && S1) { if (!f.type.startsWith('image/')) return alert('الملف ليس صورة.'); if (f.size > 15 * 1024 * 1024) return alert('حجم الصورة أكبر من 15MB.'); if (S1.preview) URL.revokeObjectURL(S1.preview); S1.file = f; S1.preview = URL.createObjectURL(f); paintOne(); } }
+    else if (t.id === 'oneUrl') { if (S1) { S1.url = t.value.trim(); S1.file = null; if (S1.preview) URL.revokeObjectURL(S1.preview); S1.preview = ''; paintOne(); } }
     else if (t.id === 'mgrDest') { mgrDest = t.value; render(); }
     else if (t.id === 'revFilter') { revFilter = t.value; render(); }
     else if (t.id === 'mgrFiles') { const fs = [...t.files]; t.value = ''; if (fs.length) await guarded(() => addImagesTo(mgrDest, fs)); }
