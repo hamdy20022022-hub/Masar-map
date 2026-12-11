@@ -2,7 +2,7 @@
 <head>
 <meta name="google-site-verification" content="DRkkwelnd2jqXAwT9X3w0J7rH4-SMAj9s6RpPK_qpY8" />
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174d43">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#174d43">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مسار">
@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/pwa-icon-192.png"><title>مسار | MASAR — اكتشف اليمن بطريقتك</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="assistant.css">
-</head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="data.js"></script><script src="places-data.js"></script><script src="admin-data.js"></script><script src="destination-media.js"></script><script src="Masar%20Images%20Patch.js"></script><script src="app.js"></script><script src="supabase-public.js"></script><script src="reviews.js"></script><script src="contacts.js"></script><script src="assistant-engine.js"></script><script src="robot-chest-fix.js"></script><script src="assistant.js"></script><!-- MASAR PWA Service Worker --><script>
+</head><body><div id="app"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="data.js"></script><script src="places-data.js"></script><script src="admin-data.js"></script><script src="destination-media.js"></script><script src="masar-images-pre.js"></script><script src="Masar%20Images%20Patch.js"></script><script src="masar-images-guard.js"></script><script src="app.js"></script><script src="supabase-public.js"></script><script src="reviews.js"></script><script src="contacts.js"></script><script src="assistant-engine.js"></script><script src="robot-chest-fix.js"></script><script src="assistant.js"></script><!-- MASAR PWA Service Worker --><script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
