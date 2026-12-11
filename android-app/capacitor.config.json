@@ -1,5 +1,13 @@
 {
   "appId": "com.masar.yemen",
   "appName": "مسار MASAR",
-  "webDir": "www"
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable"
+    }
+  }
 }
