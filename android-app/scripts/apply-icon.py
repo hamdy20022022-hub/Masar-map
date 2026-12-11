@@ -6,8 +6,10 @@
   2) يحذف موارد أيقونة Capacitor الافتراضية (ومنها drawable-v24/ic_launcher_foreground.xml الذي كان يُظهر الروبوت).
   3) يكتب موارد جديدة بأسماء خاصة بمسار (masar_launcher*) فلا يمكن أن تتعارض مع القالب.
   4) يربطها بـ AndroidManifest.xml ثم يتحقق من كل شيء، ويفشل البناء إن تعذّر أي أمر.
+  5) يشغّل patch-android.py: إصلاح شريط الحالة + توقيع ثابت للتحديث فوق النسخة القديمة + رقم إصدار تصاعدي.
 """
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,6 +21,11 @@ RES = HERE / 'android/app/src/main/res'
 MANIFEST = HERE / 'android/app/src/main/AndroidManifest.xml'
 CREAM = (251, 250, 245)
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
+
+# حجم الشعار داخل الأيقونة (نسبة من الارتفاع) — صُغّر قليلًا ليظهر بمساحة هواء أوسع
+SQUARE_FRAC = 0.60      # كان 0.72
+ROUND_FRAC = 0.50       # كان 0.60
+FOREGROUND_FRAC = 0.46  # كان 0.54 (الأيقونة التكيفية Android 8+)
 
 
 def fail(msg):
@@ -100,9 +107,9 @@ def main():
         d = RES / f'mipmap-{name}'
         d.mkdir(parents=True, exist_ok=True)
         s = int(48 * k)                                    # أيقونة قديمة 48dp
-        sq = shape_bg(s, 'square'); sq.alpha_composite(glyph(s, 0.72)); sq.save(d / 'masar_launcher.png')
-        rd = shape_bg(s, 'round'); rd.alpha_composite(glyph(s, 0.60)); rd.save(d / 'masar_launcher_round.png')
-        glyph(int(108 * k), 0.54).save(d / 'masar_launcher_foreground.png')   # طبقة المقدمة 108dp داخل المنطقة الآمنة
+        sq = shape_bg(s, 'square'); sq.alpha_composite(glyph(s, SQUARE_FRAC)); sq.save(d / 'masar_launcher.png')
+        rd = shape_bg(s, 'round'); rd.alpha_composite(glyph(s, ROUND_FRAC)); rd.save(d / 'masar_launcher_round.png')
+        glyph(int(108 * k), FOREGROUND_FRAC).save(d / 'masar_launcher_foreground.png')   # طبقة المقدمة 108dp داخل المنطقة الآمنة
 
     # 3) الأيقونة التكيفية (Android 8+) وخلفيتها
     (RES / 'mipmap-anydpi-v26').mkdir(parents=True, exist_ok=True)
@@ -145,6 +152,12 @@ def main():
     if left:
         fail('بقيت موارد أيقونة افتراضية: ' + ', '.join(left))
     print('MASAR ICON APPLIED: السهم + حرف S أصبح أيقونة التطبيق')
+
+    # 6) شريط الحالة + التوقيع الثابت + رقم الإصدار (يعمل في كل بناء تلقائيًا)
+    patch = Path(__file__).with_name('patch-android.py')
+    if not patch.is_file():
+        fail('patch-android.py غير موجود بجانب apply-icon.py')
+    subprocess.check_call([sys.executable, str(patch)])
 
 
 if __name__ == '__main__':
