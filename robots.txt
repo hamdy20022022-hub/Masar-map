@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /search
+Disallow: /favorites
+Disallow: /trip
 
-Sitemap: https://masar.icondm.com/sitemap.xml
+Sitemap: https://masar-ym.vercel.app/sitemap.xml
