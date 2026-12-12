@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://masar.icondm.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://masar-ym.vercel.app/</loc><priority>1.0</priority></url>
+  <url><loc>https://masar-ym.vercel.app/destinations</loc><priority>0.8</priority></url>
+  <url><loc>https://masar-ym.vercel.app/governorates</loc><priority>0.8</priority></url>
+  <url><loc>https://masar-ym.vercel.app/discover</loc><priority>0.8</priority></url>
+  <url><loc>https://masar-ym.vercel.app/destinations/old-sanaa</loc><priority>0.7</priority></url>
+  <url><loc>https://masar-ym.vercel.app/destinations/shibam</loc><priority>0.7</priority></url>
+  <url><loc>https://masar-ym.vercel.app/destinations/detwah</loc><priority>0.7</priority></url>
 </urlset>
