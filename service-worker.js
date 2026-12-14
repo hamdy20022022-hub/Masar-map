@@ -1,9 +1,9 @@
 /* MASAR PWA service worker: cache the shell only; never cache Supabase data. */
-const CACHE_NAME = "masar-shell-v1";
+const CACHE_NAME = "masar-shell-v2";
 
 const APP_SHELL = [
   "/", "/index.html", "/styles.css", "/assistant.css", "/data.js",
-  "/places-data.js", "/admin-data.js", "/destination-media.js", "/app.js",
+  "/places-data.js", "/admin-data.js", "/destination-media.js", "/seo.js", "/app.js", "/router.js",
   "/supabase-config.js", "/supabase-public.js", "/reviews.js", "/contacts.js",
   "/assistant-engine.js", "/robot-chest-fix.js", "/assistant.js",
   "/robot3d.js",
@@ -41,7 +41,8 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(response => {
-        if (response && response.ok) {
+        // نخزّن الصفحة الرئيسية فقط كنسخة احتياطية للعمل دون اتصال
+        if (response && response.ok && url.pathname === "/") {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache =>
             cache.put("/index.html", copy)

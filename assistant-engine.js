@@ -558,12 +558,15 @@
     function unknown() {
       const found = keywordFallback();
       if (found) return out([P(tt('هذه أقرب النتائج لسؤالك:', 'Here are the closest matches:')), { t: 'cards', items: found.map((d) => card(d)) }], defaultChips());
-      return out([
+      const fallback = out([
         P(tt('ما فهمت سؤالك تمامًا 🤔 جرّب مثلًا:', 'I didn’t quite get that 🤔 Try something like:')),
         { t: 'ul', items: [[tt('«مطاعم في ذمار»', '“Restaurants in Dhamar”')], [tt('«أخبرني عن شبام»', '“Tell me about Shibam”')], [tt('«خطة رحلة يومين في إب»', '“2-day trip plan in Ibb”')]] },
         P(tt('أو راسلنا وسنساعدك:', 'Or message us and we’ll help:')),
         { t: 'actions', items: [{ label: tt('واتساب', 'WhatsApp'), href: 'https://wa.me/' + ((D.contact || {}).whatsapp || ''), ext: true, kind: 'primary' }] },
       ], defaultChips());
+      // يسمح للواجهة بطلب مساعدة الذكاء الاصطناعي فقط عندما لا يجد المحرك المحلي إجابة.
+      fallback.aiFallback = true;
+      return fallback;
     }
 
     /* ───── قرار المسار ───── */
@@ -589,6 +592,16 @@
       if (I.bye) return out([P(tt('مع السلامة! نتمنى لك رحلة سعيدة في اليمن 🌿', 'Goodbye! Have a lovely trip to Yemen 🌿'))]);
       if (I.help) return helpAnswer();
       if (I.greet) return greetAnswer();
+    }
+
+    // الأسئلة المعرفية العامة لا ينبغي تفسيرها كطلب لاختيار وجهة سياحية.
+    // مثال: «ما هي السياحة؟» أو «لا أريد السفر، أريد معرفة فوائد السياحة».
+    const generalKnowledgeQuestion = /(?:ما هو|ما هي|ما معنى|ما المقصود|عرف لي|اشرح|فسر|لماذا|كيف يمكن|فوائد|فائدة|اهمية|أهمية|تعريف|ما الفرق|what is|why|explain|benefits|meaning|how can)/i.test(a.n);
+    const travelNegation = /(?:لا اريد السفر|لا ابغي السفر|مش عايز اسافر|ما اريد اسافر|لا انوي السفر|not (?:want|planning) to travel)/i.test(a.n);
+    if (noEntity && (generalKnowledgeQuestion || travelNegation) && !I.trip && !I.recommend) {
+      const fallback = out([P(tt('خلّيني أساعدك في هذا السؤال المعرفي العام.', 'Let me help with this general question.'))], defaultChips());
+      fallback.aiFallback = true;
+      return fallback;
     }
     if (I.stats && !cands.length) return statsAnswer();
     if (I.more && ctx.lastList && noEntity) {

@@ -100,7 +100,7 @@
     input.placeholder = T('اكتب سؤالك… مثال: مطاعم في ذمار', 'Type a question… e.g. Restaurants in Ibb');
     input.setAttribute('aria-label', T('اكتب سؤالك', 'Type your question'));
     form.querySelector('.mb-send').setAttribute('aria-label', T('إرسال', 'Send'));
-    $('mb-foot').textContent = T('أجيب من بيانات مسار فقط — تأكد من المعلومات قبل السفر.', 'Answers come from Masar data only — verify before you travel.');
+    $('mb-foot').textContent = T('أجيب أولًا من بيانات مسار، وأستعين بالذكاء الاصطناعي عند الحاجة — تحقق من المعلومات قبل السفر.', 'I answer from Masar data first and use AI when needed — verify details before travelling.');
     fab.setAttribute('aria-label', T('افتح مرشد مسار الذكي (يمكن سحبه)', 'Open the Masar smart guide (draggable)'));
     bubble.querySelector('.mb-bubble-x').setAttribute('aria-label', T('إغلاق', 'Close'));
     panel.setAttribute('aria-label', T('مرشد مسار الذكي', 'Masar smart guide'));
@@ -237,15 +237,78 @@
     Object.assign(state.ctx, res.ctx || {});
     return res;
   }
+  function formatAIAnswer(value) {
+    const lines = String(value || '').replace(/\\r/g, '').split('\\n');
+    const blocks = [];
+    let paragraph = [];
+    let bullets = [];
+    const clean = (s) => s
+      .replace(/^\\s{0,3}#{1,4}\\s*/, '')
+      .replace(/\\*\\*(.*?)\\*\\*/g, '$1')
+      .replace(/__(.*?)__/g, '$1')
+      .replace(/\\*(.*?)\\*/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .trim();
+    const flushParagraph = () => {
+      const text = clean(paragraph.join(' ').replace(/\\s+/g, ' '));
+      if (text) blocks.push({ t: 'p', parts: [text] });
+      paragraph = [];
+    };
+    const flushBullets = () => {
+      if (bullets.length) blocks.push({ t: 'ul', items: bullets.map((item) => [clean(item)]) });
+      bullets = [];
+    };
+    lines.forEach((raw) => {
+      const line = raw.trim();
+      if (!line) { flushParagraph(); flushBullets(); return; }
+      const bullet = line.match(/^(?:[-*•] |\\d+[.)]\\s+)(.+)$/);
+      if (bullet) {
+        flushParagraph();
+        bullets.push(bullet[1]);
+      } else {
+        flushBullets();
+        paragraph.push(line);
+      }
+    });
+    flushParagraph();
+    flushBullets();
+    return blocks.length ? blocks : [{ t: 'p', parts: [clean(value)] }];
+  }
+
+  async function askAI(q) {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: q, language: lang() })
+    });
+    if (!response.ok) throw new Error('AI request failed: ' + response.status);
+    const data = await response.json();
+    if (!data || typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('Empty AI response');
+    return { blocks: formatAIAnswer(data.answer), chips: [
+      { label: T('أبرز الوجهات', 'Top destinations'), q: T('أبرز الوجهات', 'Top destinations') },
+      { label: T('خطة رحلة', 'Plan a trip'), q: T('اقترح لي خطة رحلة', 'Suggest a trip plan') },
+      { label: T('تواصل معنا', 'Contact us'), q: T('تواصل معنا', 'Contact us') }
+    ] };
+  }
   function ask(q) {
     q = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 200);
     if (!q) return;
     ensureStarted();
     addUser(q);
     showTyping();
-    setTimeout(() => {
+    setTimeout(async () => {
       let res;
-      try { res = reply(q); } catch (e) {
+      try {
+        res = reply(q);
+        if (res && res.aiFallback) {
+          try { res = await askAI(q); }
+          catch (aiError) {
+            if (window.console) console.warn('[masar-ai]', aiError);
+            // عند تعذر الاتصال، نعرض الإجابة المحلية الأصلية دون تعطيل الروبوت.
+            res = reply(q);
+          }
+        }
+      } catch (e) {
         if (window.console) console.warn('[masar-bot]', e);
         res = { blocks: [{ t: 'p', parts: [T('حدث خطأ بسيط، جرّب صياغة أخرى للسؤال.', 'Something went wrong — please rephrase.')] }], chips: [] };
       }
