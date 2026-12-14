@@ -237,6 +237,44 @@
     Object.assign(state.ctx, res.ctx || {});
     return res;
   }
+  function formatAIAnswer(value) {
+    const lines = String(value || '').replace(/\\r/g, '').split('\\n');
+    const blocks = [];
+    let paragraph = [];
+    let bullets = [];
+    const clean = (s) => s
+      .replace(/^\\s{0,3}#{1,4}\\s*/, '')
+      .replace(/\\*\\*(.*?)\\*\\*/g, '$1')
+      .replace(/__(.*?)__/g, '$1')
+      .replace(/\\*(.*?)\\*/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .trim();
+    const flushParagraph = () => {
+      const text = clean(paragraph.join(' ').replace(/\\s+/g, ' '));
+      if (text) blocks.push({ t: 'p', parts: [text] });
+      paragraph = [];
+    };
+    const flushBullets = () => {
+      if (bullets.length) blocks.push({ t: 'ul', items: bullets.map((item) => [clean(item)]) });
+      bullets = [];
+    };
+    lines.forEach((raw) => {
+      const line = raw.trim();
+      if (!line) { flushParagraph(); flushBullets(); return; }
+      const bullet = line.match(/^(?:[-*•] |\\d+[.)]\\s+)(.+)$/);
+      if (bullet) {
+        flushParagraph();
+        bullets.push(bullet[1]);
+      } else {
+        flushBullets();
+        paragraph.push(line);
+      }
+    });
+    flushParagraph();
+    flushBullets();
+    return blocks.length ? blocks : [{ t: 'p', parts: [clean(value)] }];
+  }
+
   async function askAI(q) {
     const response = await fetch('/api/chat', {
       method: 'POST',
@@ -246,7 +284,7 @@
     if (!response.ok) throw new Error('AI request failed: ' + response.status);
     const data = await response.json();
     if (!data || typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('Empty AI response');
-    return { blocks: [{ t: 'p', parts: [data.answer.trim()] }], chips: [
+    return { blocks: formatAIAnswer(data.answer), chips: [
       { label: T('أبرز الوجهات', 'Top destinations'), q: T('أبرز الوجهات', 'Top destinations') },
       { label: T('خطة رحلة', 'Plan a trip'), q: T('اقترح لي خطة رحلة', 'Suggest a trip plan') },
       { label: T('تواصل معنا', 'Contact us'), q: T('تواصل معنا', 'Contact us') }
