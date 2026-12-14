@@ -593,6 +593,16 @@
       if (I.help) return helpAnswer();
       if (I.greet) return greetAnswer();
     }
+
+    // الأسئلة المعرفية العامة لا ينبغي تفسيرها كطلب لاختيار وجهة سياحية.
+    // مثال: «ما هي السياحة؟» أو «لا أريد السفر، أريد معرفة فوائد السياحة».
+    const generalKnowledgeQuestion = /(?:ما هو|ما هي|ما معنى|ما المقصود|عرف لي|اشرح|فسر|لماذا|كيف يمكن|فوائد|فائدة|اهمية|أهمية|تعريف|ما الفرق|what is|why|explain|benefits|meaning|how can)/i.test(a.n);
+    const travelNegation = /(?:لا اريد السفر|لا ابغي السفر|مش عايز اسافر|ما اريد اسافر|لا انوي السفر|not (?:want|planning) to travel)/i.test(a.n);
+    if (noEntity && (generalKnowledgeQuestion || travelNegation) && !I.trip && !I.recommend) {
+      const fallback = out([P(tt('خلّيني أساعدك في هذا السؤال المعرفي العام.', 'Let me help with this general question.'))], defaultChips());
+      fallback.aiFallback = true;
+      return fallback;
+    }
     if (I.stats && !cands.length) return statsAnswer();
     if (I.more && ctx.lastList && noEntity) {
       const off = ctx.lastOffset || 5;
