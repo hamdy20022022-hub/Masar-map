@@ -558,12 +558,15 @@
     function unknown() {
       const found = keywordFallback();
       if (found) return out([P(tt('هذه أقرب النتائج لسؤالك:', 'Here are the closest matches:')), { t: 'cards', items: found.map((d) => card(d)) }], defaultChips());
-      return out([
+      const fallback = out([
         P(tt('ما فهمت سؤالك تمامًا 🤔 جرّب مثلًا:', 'I didn’t quite get that 🤔 Try something like:')),
         { t: 'ul', items: [[tt('«مطاعم في ذمار»', '“Restaurants in Dhamar”')], [tt('«أخبرني عن شبام»', '“Tell me about Shibam”')], [tt('«خطة رحلة يومين في إب»', '“2-day trip plan in Ibb”')]] },
         P(tt('أو راسلنا وسنساعدك:', 'Or message us and we’ll help:')),
         { t: 'actions', items: [{ label: tt('واتساب', 'WhatsApp'), href: 'https://wa.me/' + ((D.contact || {}).whatsapp || ''), ext: true, kind: 'primary' }] },
       ], defaultChips());
+      // يسمح للواجهة بطلب مساعدة الذكاء الاصطناعي فقط عندما لا يجد المحرك المحلي إجابة.
+      fallback.aiFallback = true;
+      return fallback;
     }
 
     /* ───── قرار المسار ───── */
