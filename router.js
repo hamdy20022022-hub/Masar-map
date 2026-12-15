@@ -76,5 +76,9 @@
     updateSeo();
     return r;
   };
+
+  // app.js is loaded before this router and its first render cannot resolve hashParts yet.
+  // Render again now that routing is initialized, replacing the prerender SEO fallback with the app.
+  window.render();
   updateSeo();
 })();
