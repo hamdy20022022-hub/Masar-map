@@ -244,7 +244,10 @@ function runOpening(){
   try{if(sessionStorage.getItem('masar-intro-seen')==='1')return;sessionStorage.setItem('masar-intro-seen','1')}catch{}
   if(currentPath()!=='/'||logoStill())return;
   const headerLogo=logoBox,slot=document.querySelector('.logo-link');if(!headerLogo||!slot)return;
-  const overlay=document.createElement('div');overlay.className='masar-intro';overlay.setAttribute('aria-label','مسار');overlay.setAttribute('role','presentation');
+  const overlay=document.createElement('div');overlay.className='masar-intro';overlay.setAttribute('aria-label','مشروع تخرج — مسار');overlay.setAttribute('role','presentation');
+  const introTitle=document.createElement('div');introTitle.className='masar-intro-title';introTitle.textContent='مشروع تخرج';
+  const introCredit=document.createElement('div');introCredit.className='masar-intro-credit';introCredit.textContent='إعداد الطالبة علا';
+  overlay.append(introTitle,introCredit);
   const flying=headerLogo.cloneNode(true);flying.classList.add('masar-intro-logo');
   const headerRect=headerLogo.getBoundingClientRect(),w=headerRect.width,h=headerRect.height;
   const startLeft=(innerWidth-w)/2,startTop=(innerHeight-h)/2;
