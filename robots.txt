@@ -5,4 +5,6 @@ Disallow: /search
 Disallow: /favorites
 Disallow: /trip
 
+Agentmap: https://masar-ym.vercel.app/.well-known/ard.json
+
 Sitemap: https://masar-ym.vercel.app/sitemap.xml

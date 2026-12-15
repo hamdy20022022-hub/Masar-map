@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "@id": "urn:air:masar-ym.vercel.app:tourism-guide",
+      "identifier": "urn:air:masar-ym.vercel.app:tourism-guide",
+      "displayName": "Masar Yemen Tourism Guide",
+      "type": "text/html",
+      "url": "https://masar-ym.vercel.app/",
+      "description": "Public bilingual tourism website for discovering destinations, governorates, travel guides and map resources in Yemen.",
+      "representativeQueries": [
+        "What are the best tourist destinations in Yemen?",
+        "Show me tourist attractions in Socotra, Aden or Hadramout.",
+        "Help me discover places to visit in Yemen by governorate."
+      ],
+      "capabilities": [
+        "yemen-tourism-discovery",
+        "destination-browsing",
+        "governorate-guides",
+        "tourism-map"
+      ],
+      "tags": [
+        "Yemen",
+        "tourism",
+        "travel",
+        "destinations",
+        "Arabic",
+        "English"
+      ]
+    }
+  ]
+}

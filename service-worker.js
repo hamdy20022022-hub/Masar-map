@@ -1,5 +1,5 @@
 /* MASAR PWA service worker: cache the shell only; never cache Supabase data. */
-const CACHE_NAME = "masar-shell-v2";
+const CACHE_NAME = "masar-shell-v3";
 
 const APP_SHELL = [
   "/", "/index.html", "/styles.css", "/assistant.css", "/data.js",
