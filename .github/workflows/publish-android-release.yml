@@ -1,0 +1,43 @@
+name: Publish MASAR Android release
+
+on:
+  workflow_run:
+    workflows:
+      - Build MASAR Android APK
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MASAR-Android-APK
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-files
+
+      - name: Publish APK on GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.2
+          name: MASAR | مسار - الإصدار 1.0.2
+          target_commitish: main
+          files: release-files/app-debug.apk
+          overwrite_files: true
+          make_latest: true
+          body: |
+            **تحديث تطبيق مسار للأندرويد**
+
+            يتضمن هذا الإصدار إصلاح تحميل بيانات صور الوجهات داخل التطبيق، لعرض معرض الصور الكامل المتاح على الموقع.
+
+            حمّل ملف APK وثبّته على جهاز Android.
