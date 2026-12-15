@@ -241,7 +241,6 @@ function runOpening(){
   // لا توجد افتتاحية داخل تطبيق Android؛ يبدأ مباشرة بالصفحة الرئيسية.
   if(window.Capacitor?.isNativePlatform?.()){window.__masarIntroDone=true;return;}
   window.__masarIntroDone=true;
-  try{if(sessionStorage.getItem('masar-intro-seen')==='1')return;sessionStorage.setItem('masar-intro-seen','1')}catch{}
   if(currentPath()!=='/'||logoStill())return;
   const headerLogo=logoBox,slot=document.querySelector('.logo-link');if(!headerLogo||!slot)return;
   const overlay=document.createElement('div');overlay.className='masar-intro';overlay.setAttribute('aria-label','مشروع تخرج — مسار');overlay.setAttribute('role','presentation');
