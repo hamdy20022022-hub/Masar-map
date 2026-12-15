@@ -46,6 +46,9 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Patch Android version and stable signing
+        run: python3 scripts/patch-android.py
+
       - name: Install Pillow
         run: |
           python3 -m venv .venv
