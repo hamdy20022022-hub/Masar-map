@@ -145,7 +145,7 @@ destinations.forEach((x) => { if (galleries[x.id]) { x.gallery = galleries[x.id]
 
 // صور الصفحة الرئيسية (تُقلَّب تلقائيًا). تُدار من لوحة التحكم > «صور الصفحة الرئيسية».
 const heroSlides = [
-  { image: "https://upload.wikimedia.org/wikipedia/commons/8/83/Socotra_dragon_tree.JPG?utm_source=ar.wikipedia.org&utm_campaign=index&utm_content=original", title: "سقطرى — جزيرة دم الأخوين", titleEn: "Socotra — island of dragon's blood trees" },
+  { image: socotra,  title: "سقطرى — جزيرة دم الأخوين", titleEn: "Socotra — island of dragon's blood trees" },
   { image: hero,     title: "جبال اليمن وقراها المعلّقة", titleEn: "Yemen's mountains and hanging villages" },
   { image: shibam,   title: "شبام حضرموت — منهاتن الصحراء", titleEn: "Shibam Hadramawt — Manhattan of the desert" },
   { image: aden,     title: "شواطئ عدن", titleEn: "Beaches of Aden" },
