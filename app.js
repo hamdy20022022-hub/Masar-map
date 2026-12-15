@@ -252,27 +252,33 @@ function runOpening(){
   const want=headerLogo.closest('.header')?.classList.contains('transparent')?'white':'green';
   const active=flying.querySelector('.la-'+want);
   flying.querySelectorAll('.logo-anim>*').forEach(el=>{if(el!==active)el.remove()});
-  // شغّل نسخة الشعار المتحركة داخل شاشة الافتتاح نفسها، لا صورة PNG ثابتة.
+  // تبقى علامة مسار ثابتة في مركز الشاشة بينما تُعرض حركتها كاملة.
   if(active&&active.tagName==='IMG'&&active.dataset.still){
     const apple=/Apple/.test(navigator.vendor||''),webm=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
     if(!apple&&webm){
-      const v=document.createElement('video');v.className=active.className;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='auto';v.src='logo-head-'+want+'.webm';active.replaceWith(v);
+      const v=document.createElement('video');v.className=active.className;v.muted=true;v.loop=false;v.autoplay=true;v.playsInline=true;v.preload='auto';v.src='logo-head-'+want+'.webm';active.replaceWith(v);
     }else{active.src='logo-head-'+want+'.webp';active.removeAttribute('data-still')}
   }
   overlay.appendChild(flying);document.body.appendChild(overlay);headerLogo.style.visibility='hidden';
-  flying.querySelectorAll('video').forEach(v=>{v.muted=true;v.loop=true;v.play().catch(()=>{})});
-  const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
-  // 7.2 ثوانٍ لاستعراض حركة الشعار في المنتصف، ثم 2.4 ثانية لينتقل إلى مكانه في الهيدر.
-  const motion=flying.animate([
-    {transform:'translate(0,0) scale(2.12) rotate(-7deg)',offset:0},
-    {transform:'translate(0,0) scale(2.38) rotate(5deg)',offset:.16},
-    {transform:'translate(0,0) scale(2.18) rotate(-3deg)',offset:.34},
-    {transform:'translate(0,0) scale(2.3) rotate(2deg)',offset:.54},
-    {transform:'translate(0,0) scale(2.12) rotate(0deg)',offset:.75},
-    {transform:'translate('+dx+'px,'+dy+'px) scale(1) rotate(0deg)',offset:1}
-  ],{duration:9600,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
-  overlay.animate([{opacity:1,offset:0},{opacity:1,offset:.92},{opacity:0,offset:1}],{duration:9600,easing:'ease-in-out',fill:'forwards'});
-  motion.finished.catch(()=>{}).then(()=>{overlay.remove();headerLogo.style.visibility='';});
+  const video=flying.querySelector('video');
+  if(video){video.muted=true;video.loop=false;video.play().catch(()=>{});}
+  // لا تحريك للموقع أو تكبير/تصغير أثناء عرض الشعار. انتظر انتهاء الفيديو؛
+  // النسخة المتحركة WebP تأخذ مهلة العرض نفسها، مع حد أقصى لتجنب التعليق.
+  const waitForLogo=new Promise(resolve=>{
+    let settled=false;
+    const finish=()=>{if(settled)return;settled=true;resolve()};
+    if(video){video.addEventListener('ended',finish,{once:true});video.addEventListener('error',finish,{once:true});}
+    window.setTimeout(finish,9000);
+  });
+  waitForLogo.then(()=>{
+    const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
+    const move=flying.animate([
+      {transform:'translate(0,0) scale(2.15)'},
+      {transform:'translate('+dx+'px,'+dy+'px) scale(1)'}
+    ],{duration:650,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+    overlay.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'});
+    move.finished.catch(()=>{}).then(()=>{overlay.remove();headerLogo.style.visibility='';});
+  });
 }
 function render(){const r=renderRoute();primeHero();requestAnimationFrame(runOpening);return r}
 
