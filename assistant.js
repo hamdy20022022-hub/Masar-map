@@ -400,10 +400,23 @@
 
   /* ───────── متابعة تغيّر الصفحة (الموقع صفحة واحدة بروابط #/) ───────── */
   function currentRoute() {
-    const raw = location.hash.replace(/^#/, '') || '/';
+    // router.js now uses clean History API paths (e.g. /destinations/shibam),
+    // so location.hash is usually empty. Prefer its canonical route helper.
+    if (typeof window.hashParts === 'function') {
+      const route = window.hashParts();
+      return {
+        path: (route.path || '/').replace(/\/+$/, '') || '/',
+        query: route.query instanceof URLSearchParams
+          ? route.query
+          : new URLSearchParams(route.query || '')
+      };
+    }
+    // Backward compatibility with legacy hash routes and direct URLs.
+    const hashRoute = location.hash.replace(/^#/, '');
+    const raw = hashRoute || (location.pathname + location.search) || '/';
     const i = raw.indexOf('?');
     let path = i < 0 ? raw : raw.slice(0, i);
-    try { path = decodeURIComponent(path); } catch (e) { /* يبقى كما هو */ }
+    try { path = decodeURIComponent(path); } catch (e) { /* keep raw */ }
     path = (path || '/').replace(/\/+$/, '') || '/';
     return { path, query: new URLSearchParams(i < 0 ? '' : raw.slice(i + 1)) };
   }
