@@ -81,7 +81,7 @@ function logoAnimEl(){if(logoBox)return logoBox;
   const box=document.createElement('span');box.className='logo-anim';box.setAttribute('role','img');box.setAttribute('aria-label','مسار MASAR');
   ['white','green'].forEach(c=>{const m=new Image();m.alt='';m.decoding='async';m.className='la-'+c;m.dataset.still='1';box.appendChild(m)});
   return logoBox=box}
-function logoUpgrade(c){const box=logoBox;if(!box||logoStill()||slowNet()||box.dataset['up'+c])return;
+function logoUpgrade(c){const box=logoBox;if(!box||logoStill()||box.dataset['up'+c])return;
   const cur=box.querySelector('.la-'+c);if(!cur)return;box.dataset['up'+c]='1';
   const apple=/Apple/.test(navigator.vendor||''),webm=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"');let m;
   if(apple||!webm){m=new Image();m.alt='';m.decoding='async';m.src=`logo-head-${c}.webp`}
