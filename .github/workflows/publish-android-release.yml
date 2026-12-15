@@ -29,8 +29,8 @@ jobs:
       - name: Publish APK on GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.2
-          name: MASAR | مسار - الإصدار 1.0.2
+          tag_name: v1.0.${{ github.event.workflow_run.run_number }}
+          name: MASAR | مسار - الإصدار 1.0.${{ github.event.workflow_run.run_number }}
           target_commitish: main
           files: release-files/app-debug.apk
           overwrite_files: true
@@ -38,6 +38,6 @@ jobs:
           body: |
             **تحديث تطبيق مسار للأندرويد**
 
-            يتضمن هذا الإصدار إصلاح تحميل بيانات صور الوجهات داخل التطبيق، لعرض معرض الصور الكامل المتاح على الموقع.
+            يتضمن هذا الإصدار تحسينات الأداء وإصلاحات التحديث التلقائي، مع أحدث تحسينات منصة مسار.
 
             حمّل ملف APK وثبّته على جهاز Android.
