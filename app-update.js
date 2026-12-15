@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const CONFIG_URLS = ['https://masar-ym.vercel.app/app-update.json', 'https://raw.githubusercontent.com/hamdy20022022-hub/Masar-map/main/app-update.json'];
+  const CONFIG_URLS = ['https://raw.githubusercontent.com/hamdy20022022-hub/Masar-map/main/app-update.json', 'https://masar-ym.vercel.app/app-update.json'];
   const FALLBACK_APK = 'https://github.com/hamdy20022022-hub/Masar-map/releases/latest/download/app-debug.apk';
   const VERSION = String(window.MASAR_APP_VERSION || '1.0.0');
   const native = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
