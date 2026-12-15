@@ -10,6 +10,19 @@
   ],
   "headers": [
     {
+      "source": "/app-update.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/service-worker.js",
       "headers": [
         {
