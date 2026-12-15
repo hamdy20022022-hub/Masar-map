@@ -21,7 +21,7 @@
     if (compare(VERSION, minimum) >= 0) return;
     const forced = config.forceUpdate === true;
     const dismissedKey = 'masar-update-dismissed-' + minimum;
-    try { if (!forced && localStorage.getItem(dismissedKey) === '1') return; } catch (_) {}
+    try { if (!forced && sessionStorage.getItem(dismissedKey) === '1') return; } catch (_) {}
 
     const apk = typeof config.apkUrl === 'string' && /^https:\/\//i.test(config.apkUrl) ? config.apkUrl : FALLBACK_APK;
     const overlay = document.createElement('div');
@@ -32,7 +32,7 @@
     document.body.appendChild(overlay);
     const later = document.getElementById('masar-update-later');
     if (later) later.addEventListener('click', function () {
-      try { localStorage.setItem(dismissedKey, '1'); } catch (_) {}
+      try { sessionStorage.setItem(dismissedKey, '1'); } catch (_) {}
       overlay.remove();
     });
   }
