@@ -250,7 +250,19 @@ function runOpening(){
   overlay.append(introTitle,introCredit);
   const flying=headerLogo.cloneNode(true);flying.classList.add('masar-intro-logo');
   const headerRect=headerLogo.getBoundingClientRect(),w=headerRect.width,h=headerRect.height;
-  const startLeft=(innerWidth-w)/2,startTop=(innerHeight-h)/2;
+  const introWidth=Math.min(innerWidth*.78,560,innerHeight*.58*312/280);
+  const introHeight=introWidth*280/312;
+  document.body.appendChild(overlay);
+  const gap=Math.max(14,Math.min(28,innerHeight*.025));
+  const titleHeight=introTitle.getBoundingClientRect().height;
+  const creditHeight=introCredit.getBoundingClientRect().height;
+  const groupHeight=titleHeight+gap+introHeight+gap+creditHeight;
+  const groupTop=Math.max(12,(innerHeight-groupHeight)/2);
+  introTitle.style.top=groupTop+'px';
+  introCredit.style.top=(groupTop+titleHeight+gap+introHeight+gap)+'px';
+  const startLeft=(innerWidth-w)/2;
+  const logoCenterY=groupTop+titleHeight+gap+introHeight/2;
+  const startTop=logoCenterY-h/2;
   flying.style.width=w+'px';flying.style.height=h+'px';flying.style.left=startLeft+'px';flying.style.top=startTop+'px';
   const want=headerLogo.closest('.header')?.classList.contains('transparent')?'white':'green';
   const active=flying.querySelector('.la-'+want);
@@ -262,7 +274,7 @@ function runOpening(){
       const v=document.createElement('video');v.className=active.className;v.muted=true;v.loop=false;v.autoplay=true;v.playsInline=true;v.preload='auto';v.src='logo-head-'+want+'.webm';active.replaceWith(v);
     }else{active.src='logo-head-'+want+'.webp';active.removeAttribute('data-still')}
   }
-  overlay.appendChild(flying);document.body.appendChild(overlay);headerLogo.style.visibility='hidden';
+  overlay.appendChild(flying);headerLogo.style.visibility='hidden';
   const video=flying.querySelector('video');
   if(video){video.muted=true;video.loop=false;video.play().catch(()=>{});}
   // لا تحريك للموقع أو تكبير/تصغير أثناء عرض الشعار. انتظر انتهاء الفيديو؛
@@ -276,8 +288,7 @@ function runOpening(){
   waitForLogo.then(()=>{
     const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
     // افتتاحية كبيرة وواضحة: عرض الشعار يقارب 78% من عرض الهاتف، ويصل إلى 560px على الشاشات الكبيرة.
-  const introWidth=Math.min(innerWidth*.78,560);
-  const introScale=Math.max(2.8,introWidth/Math.max(w,1));
+  const introScale=introWidth/Math.max(w,1);
   const move=flying.animate([
       {transform:'translate(0,0) scale('+introScale+')'},
       {transform:'translate('+dx+'px,'+dy+'px) scale(1)'}
