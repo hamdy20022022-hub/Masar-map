@@ -68,6 +68,13 @@
 
   /* -- صفحة تواصل معنا -- */
   function addContactCards() {
+    // صفحة التواصل: حافظ على النسبة الأصلية للشعار ولا تسمح بتمديده أو ضغطه.
+    if (!document.getElementById('masar-contact-logo-ratio')) {
+      const style = document.createElement('style');
+      style.id = 'masar-contact-logo-ratio';
+      style.textContent = 'body:has(.contact-grid) .logo-anim > img, body:has(.contact-grid) .logo-anim > video { width:100%; height:100%; object-fit:contain; object-position:center; }';
+      document.head.appendChild(style);
+    }
     const box = document.querySelector('.contact-cards');
     if (!box || box.querySelector('[data-x2]')) return;
     const wa = box.querySelector('a.wa');
