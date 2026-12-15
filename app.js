@@ -285,13 +285,15 @@ function runOpening(){
     window.setTimeout(finish,9000);
   });
   waitForLogo.then(()=>{
-    const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
-    // افتتاحية كبيرة وواضحة: عرض الشعار يقارب 78% من عرض الهاتف، ويصل إلى 560px على الشاشات الكبيرة.
-  const headerScale=Math.min(w/Math.max(introWidth,1),h/Math.max(introHeight,1));
-  const move=flying.animate([
+    // احسب الانتقال بين مركزي الشعارين حتى يستقر الشعار تمامًا داخل مكانه في الهيدر.
+    const startCenterX=startLeft+introWidth/2,startCenterY=startTop+introHeight/2;
+    const targetCenterX=headerRect.left+w/2,targetCenterY=headerRect.top+h/2;
+    const dx=targetCenterX-startCenterX,dy=targetCenterY-startCenterY;
+    const headerScale=Math.min(w/Math.max(introWidth,1),h/Math.max(introHeight,1));
+    const move=flying.animate([
       {transform:'translate(0,0) scale(1)'},
       {transform:'translate('+dx+'px,'+dy+'px) scale('+headerScale+')'}
-    ],{duration:650,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+    ],{duration:850,easing:'cubic-bezier(.22,.72,.18,1)',fill:'forwards'});
     overlay.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'});
     move.finished.catch(()=>{}).then(()=>{overlay.remove();headerLogo.style.visibility='';});
   });
