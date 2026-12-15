@@ -139,9 +139,14 @@ public class MainActivity extends BridgeActivity {
 
         // أندرويد 15+ يرسم التطبيق خلف شريط الحالة إجباريًا؛ نعوّض ذلك بحشوة تساوي ارتفاع الأشرطة
         getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        getWindow().setStatusBarColor(MASAR_GREEN);
+        getWindow().setNavigationBarColor(MASAR_GREEN);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         View root = findViewById(android.R.id.content);
         root.setBackgroundColor(MASAR_GREEN);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setBackgroundColor(MASAR_GREEN);
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(
