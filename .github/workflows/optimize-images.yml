@@ -1,0 +1,70 @@
+name: Optimize Masar images
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/optimize-images.yml'
+      - '*.jpg'
+      - '*.jpeg'
+      - '*.png'
+      - '*.webp'
+permissions:
+  contents: write
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install image optimizer
+        run: npm install --no-save sharp
+      - name: Optimize static images without changing filenames
+        run: |
+          cat > /tmp/optimize.cjs <<'NODE'
+          const fs = require('fs');
+          const sharp = require('sharp');
+          (async () => {
+            const files = fs.readdirSync('.').filter(f => /\.(jpe?g|png|webp)$/i.test(f));
+            let before = 0, after = 0;
+            for (const file of files) {
+              const input = fs.readFileSync(file);
+              before += input.length;
+              const meta = await sharp(input, { animated: true }).metadata();
+              if ((meta.pages || 1) > 1) {
+                console.log('SKIP animated:', file);
+                after += input.length;
+                continue;
+              }
+              let pipeline = sharp(input);
+              if (/\.jpe?g$/i.test(file)) pipeline = pipeline.jpeg({ quality: 82, mozjpeg: true, progressive: true });
+              else if (/\.png$/i.test(file)) pipeline = pipeline.png({ compressionLevel: 9, adaptiveFiltering: true });
+              else pipeline = pipeline.webp({ quality: 82, effort: 6 });
+              const output = await pipeline.toBuffer();
+              if (output.length < input.length) {
+                fs.writeFileSync(file, output);
+                after += output.length;
+                console.log(file + ': ' + input.length + ' -> ' + output.length);
+              } else {
+                after += input.length;
+                console.log('KEEP (already smaller):', file);
+              }
+            }
+            console.log('TOTAL_BYTES', before, after, 'SAVED', before-after);
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+          node /tmp/optimize.cjs
+      - name: Commit optimized assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '*.jpg' '*.jpeg' '*.png' '*.webp'
+          if git diff --cached --quiet; then
+            echo "No image changes"
+          else
+            git commit -m "Optimize Masar image assets"
+            git push
+          fi
