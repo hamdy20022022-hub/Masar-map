@@ -157,6 +157,18 @@ public class MainActivity extends BridgeActivity {
         controller.setAppearanceLightStatusBars(false);
         controller.setAppearanceLightNavigationBars(false);
     }
+
+    // زر الرجوع يتنقل داخل صفحات الموقع أولًا، ولا يغلق التطبيق إلا عند عدم وجود صفحة سابقة.
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (getBridge() != null && getBridge().getWebView() != null
+                && getBridge().getWebView().canGoBack()) {
+            getBridge().getWebView().goBack();
+            return;
+        }
+        super.onBackPressed();
+    }
 }
 '''
 
