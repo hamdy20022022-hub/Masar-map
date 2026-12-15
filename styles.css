@@ -148,3 +148,9 @@ main.pad-top{padding-top:80px}
 .logo-anim>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s;pointer-events:none}
 .header.transparent .logo-anim>.la-white,.header:not(.transparent) .logo-anim>.la-green{opacity:1}
 @media(max-width:650px){main.pad-top{padding-top:70px}.logo-anim{height:78px;margin-block:-4px}}
+
+/* MASAR cinematic first-visit logo opening */
+.masar-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--deep);pointer-events:none;overflow:hidden}
+.masar-intro-logo{position:fixed;z-index:1;display:block;aspect-ratio:312/280;margin:0;transform-origin:center center;will-change:transform}
+.masar-intro-logo>*{opacity:1!important}
+@media(prefers-reduced-motion:reduce){.masar-intro{display:none!important}}
