@@ -272,8 +272,11 @@ function runOpening(){
   });
   waitForLogo.then(()=>{
     const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
-    const move=flying.animate([
-      {transform:'translate(0,0) scale(2.15)'},
+    // افتتاحية كبيرة وواضحة: عرض الشعار يقارب 78% من عرض الهاتف، ويصل إلى 560px على الشاشات الكبيرة.
+  const introWidth=Math.min(innerWidth*.78,560);
+  const introScale=Math.max(2.8,introWidth/Math.max(w,1));
+  const move=flying.animate([
+      {transform:'translate(0,0) scale('+introScale+')'},
       {transform:'translate('+dx+'px,'+dy+'px) scale(1)'}
     ],{duration:650,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
     overlay.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'});
