@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const CONFIG_URL = 'https://masar-ym.vercel.app/app-update.json';
+  const CONFIG_URLS = ['https://masar-ym.vercel.app/app-update.json', 'https://raw.githubusercontent.com/hamdy20022022-hub/Masar-map/main/app-update.json'];
   const FALLBACK_APK = 'https://github.com/hamdy20022022-hub/Masar-map/releases/latest/download/app-debug.apk';
   const VERSION = String(window.MASAR_APP_VERSION || '1.0.0');
   const native = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
@@ -38,10 +38,16 @@
   }
 
   function check() {
-    fetch(CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store' })
-      .then(response => { if (!response.ok) throw new Error('Update config unavailable'); return response.json(); })
-      .then(showUpdate)
-      .catch(error => console.warn('[MASAR] Update check skipped:', error));
+    const load = (index) => {
+      if (index >= CONFIG_URLS.length) throw new Error('All update sources unavailable');
+      return fetch(CONFIG_URLS[index] + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(response => { if (!response.ok) throw new Error('Update config unavailable'); return response.json(); })
+        .catch(error => {
+          if (index + 1 < CONFIG_URLS.length) return load(index + 1);
+          throw error;
+        });
+    };
+    load(0).then(showUpdate).catch(error => console.warn('[MASAR] Update check skipped:', error));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check, { once: true });
   else check();
