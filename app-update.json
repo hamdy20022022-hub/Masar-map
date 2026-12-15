@@ -1,6 +1,6 @@
 {
-  "minimumVersion": "1.0.18",
-  "forceUpdate": false,
-  "apkUrl": "https://github.com/hamdy20022022-hub/Masar-map/releases/latest/download/app-debug.apk",
-  "messageAr": "يتوفر تحديث جديد لتطبيق مسار."
+  "minimumVersion": "1.0.24",
+  "forceUpdate": true,
+  "apkUrl": "https://github.com/hamdy20022022-hub/Masar-map/releases/download/v1.0.24/app-debug.apk",
+  "messageAr": "هذا هو التحديث النهائي لتطبيق مسار. ثبّت هذه النسخة مرة واحدة للانتقال إلى أحدث إصدار."
 }
