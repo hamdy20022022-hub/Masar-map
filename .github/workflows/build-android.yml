@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - 'android-app/**'
+      - 'app-update.js'
+      - 'app-update.json'
       - '.github/workflows/build-android.yml'
 
 permissions:
