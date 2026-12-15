@@ -250,7 +250,7 @@ function runOpening(){
   overlay.append(introTitle,introCredit);
   const flying=headerLogo.cloneNode(true);flying.classList.add('masar-intro-logo');
   const headerRect=headerLogo.getBoundingClientRect(),w=headerRect.width,h=headerRect.height;
-  const introWidth=Math.min(innerWidth*.78,560,innerHeight*.58*312/280)*.95;
+  const introWidth=Math.min(innerWidth*.78,560,innerHeight*.58*312/280)*.90;
   const introHeight=introWidth*280/312;
   document.body.appendChild(overlay);
   const gap=Math.max(14,Math.min(28,innerHeight*.025));
