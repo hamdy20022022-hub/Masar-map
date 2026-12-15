@@ -250,7 +250,7 @@ function runOpening(){
   overlay.append(introTitle,introCredit);
   const flying=headerLogo.cloneNode(true);flying.classList.add('masar-intro-logo');
   const headerRect=headerLogo.getBoundingClientRect(),w=headerRect.width,h=headerRect.height;
-  const introWidth=Math.min(innerWidth*.78,560,innerHeight*.58*312/280)*.90;
+  const introWidth=Math.min(innerWidth*.78,560,innerHeight*.58*312/280)*.765;
   const introHeight=introWidth*280/312;
   document.body.appendChild(overlay);
   const gap=Math.max(14,Math.min(28,innerHeight*.025));
@@ -260,6 +260,8 @@ function runOpening(){
   const groupTop=Math.max(12,(innerHeight-groupHeight)/2);
   introTitle.style.top=groupTop+'px';
   introCredit.style.top=(groupTop+titleHeight+gap+introHeight+gap)+'px';
+  introTitle.animate([{opacity:0,transform:'translateY(-16px)'},{opacity:1,transform:'translateY(0)'}],{duration:700,delay:120,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});
+  introCredit.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:750,delay:320,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});
   const startLeft=(innerWidth-introWidth)/2;
   const startTop=groupTop+titleHeight+gap-6;
   flying.style.width=introWidth+'px';flying.style.height=introHeight+'px';flying.style.left=startLeft+'px';flying.style.top=startTop+'px';
