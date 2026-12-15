@@ -236,7 +236,24 @@ function renderRoute(){const {path:p}=hashParts();closeLightbox();
   if(p.startsWith('/category/'))return categoryPage(p.split('/')[2]);if(p==='/search')return searchPage();
   if(p==='/discover')return discoverPage();if(p.startsWith('/discover/'))return articlePage(p.split('/')[2]);
   if(p==='/favorites')return favoritesPage();if(p==='/trip')return tripPage();if(p==='/map')return mapPage();if(p==='/about')return aboutPage();if(p==='/contact')return contactPage();return notFound()}
-function render(){const r=renderRoute();primeHero();return r}
+function runOpening(){
+  if(window.__masarIntroDone)return;window.__masarIntroDone=true;
+  try{if(sessionStorage.getItem('masar-intro-seen')==='1')return;sessionStorage.setItem('masar-intro-seen','1')}catch{}
+  if(currentPath()!=='/'||logoStill()||slowNet()||navigator.connection?.saveData)return;
+  const headerLogo=logoBox,slot=document.querySelector('.logo-link');if(!headerLogo||!slot)return;
+  const overlay=document.createElement('div');overlay.className='masar-intro';overlay.setAttribute('aria-label','مسار');overlay.setAttribute('role','presentation');
+  const flying=headerLogo.cloneNode(true);flying.classList.add('masar-intro-logo');
+  const headerRect=headerLogo.getBoundingClientRect(),w=headerRect.width,h=headerRect.height;
+  const startLeft=(innerWidth-w)/2,startTop=(innerHeight-h)/2;
+  flying.style.width=w+'px';flying.style.height=h+'px';flying.style.left=startLeft+'px';flying.style.top=startTop+'px';
+  overlay.appendChild(flying);document.body.appendChild(overlay);headerLogo.style.visibility='hidden';
+  flying.querySelectorAll('video').forEach(v=>{v.muted=true;v.loop=true;v.play().catch(()=>{})});
+  const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
+  const motion=flying.animate([{transform:'translate(0,0) scale(1.08)'},{transform:'translate('+dx+'px,'+dy+'px) scale(1)'}],{duration:1750,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+  overlay.animate([{opacity:1},{opacity:0.96,offset:.72},{opacity:0}],{duration:1750,easing:'ease-in-out',fill:'forwards'});
+  motion.finished.catch(()=>{}).then(()=>{overlay.remove();headerLogo.style.visibility='';});
+}
+function render(){const r=renderRoute();primeHero();requestAnimationFrame(runOpening);return r}
 
 /* ───────── أحداث عامة (روابط، سلايدر، عارض الصور، البحث) ───────── */
 document.addEventListener('click',e=>{const T=e.target;
