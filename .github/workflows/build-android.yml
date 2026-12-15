@@ -15,6 +15,7 @@ on:
       - 'router.js'
       - 'logo-*'
       - '.github/workflows/build-android.yml'
+      - '.github/workflows/publish-android-release.yml'
 
 permissions:
   contents: read
