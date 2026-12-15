@@ -250,7 +250,7 @@ function runOpening(){
   overlay.append(introTitle,introCredit);
   const flying=headerLogo.cloneNode(true);flying.classList.add('masar-intro-logo');
   const headerRect=headerLogo.getBoundingClientRect(),w=headerRect.width,h=headerRect.height;
-  const introWidth=Math.min(innerWidth*.78,560,innerHeight*.58*312/280);
+  const introWidth=Math.min(innerWidth*.78,560,innerHeight*.58*312/280)*.95;
   const introHeight=introWidth*280/312;
   document.body.appendChild(overlay);
   const gap=Math.max(14,Math.min(28,innerHeight*.025));
@@ -261,7 +261,7 @@ function runOpening(){
   introTitle.style.top=groupTop+'px';
   introCredit.style.top=(groupTop+titleHeight+gap+introHeight+gap)+'px';
   const startLeft=(innerWidth-introWidth)/2;
-  const startTop=groupTop+titleHeight+gap;
+  const startTop=groupTop+titleHeight+gap-6;
   flying.style.width=introWidth+'px';flying.style.height=introHeight+'px';flying.style.left=startLeft+'px';flying.style.top=startTop+'px';
   const want=headerLogo.closest('.header')?.classList.contains('transparent')?'white':'green';
   const active=flying.querySelector('.la-'+want);
