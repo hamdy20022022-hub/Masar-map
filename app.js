@@ -260,10 +260,9 @@ function runOpening(){
   const groupTop=Math.max(12,(innerHeight-groupHeight)/2);
   introTitle.style.top=groupTop+'px';
   introCredit.style.top=(groupTop+titleHeight+gap+introHeight+gap)+'px';
-  const startLeft=(innerWidth-w)/2;
-  const logoCenterY=groupTop+titleHeight+gap+introHeight/2;
-  const startTop=logoCenterY-h/2;
-  flying.style.width=w+'px';flying.style.height=h+'px';flying.style.left=startLeft+'px';flying.style.top=startTop+'px';
+  const startLeft=(innerWidth-introWidth)/2;
+  const startTop=groupTop+titleHeight+gap;
+  flying.style.width=introWidth+'px';flying.style.height=introHeight+'px';flying.style.left=startLeft+'px';flying.style.top=startTop+'px';
   const want=headerLogo.closest('.header')?.classList.contains('transparent')?'white':'green';
   const active=flying.querySelector('.la-'+want);
   flying.querySelectorAll('.logo-anim>*').forEach(el=>{if(el!==active)el.remove()});
@@ -288,10 +287,10 @@ function runOpening(){
   waitForLogo.then(()=>{
     const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
     // افتتاحية كبيرة وواضحة: عرض الشعار يقارب 78% من عرض الهاتف، ويصل إلى 560px على الشاشات الكبيرة.
-  const introScale=introWidth/Math.max(w,1);
+  const headerScale=Math.min(w/Math.max(introWidth,1),h/Math.max(introHeight,1));
   const move=flying.animate([
-      {transform:'translate(0,0) scale('+introScale+')'},
-      {transform:'translate('+dx+'px,'+dy+'px) scale(1)'}
+      {transform:'translate(0,0) scale(1)'},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+headerScale+')'}
     ],{duration:650,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
     overlay.animate([{opacity:1},{opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'});
     move.finished.catch(()=>{}).then(()=>{overlay.remove();headerLogo.style.visibility='';});
