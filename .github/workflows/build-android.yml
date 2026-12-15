@@ -9,6 +9,11 @@ on:
       - 'android-app/**'
       - 'app-update.js'
       - 'app-update.json'
+      - 'app.js'
+      - 'styles.css'
+      - 'index.html'
+      - 'router.js'
+      - 'logo-*'
       - '.github/workflows/build-android.yml'
 
 permissions:
