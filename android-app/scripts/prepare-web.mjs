@@ -32,6 +32,17 @@ for (const name of REQUIRED_JSON) {
   count++; bytes += fs.statSync(source).size;
 }
 
+// Inject a build-specific version and the update gate into the packaged Android website.
+const runNumber = Number(process.env.GITHUB_RUN_NUMBER || 0);
+const appVersion = process.env.MASAR_APP_VERSION || (runNumber ? `1.0.${runNumber}` : '1.0.0');
+fs.writeFileSync(path.join(web, 'masar-app-version.js'), `window.MASAR_APP_VERSION = ${JSON.stringify(appVersion)};\\n`, 'utf8');
+const packagedIndex = path.join(web, 'index.html');
+let html = fs.readFileSync(packagedIndex, 'utf8');
+if (!html.includes('/app-update.js')) {
+  html = html.replace('</head>', '  <script src="/masar-app-version.js"></script>\\n  <script src="/app-update.js" defer></script>\\n</head>');
+  fs.writeFileSync(packagedIndex, html, 'utf8');
+}
+
 if (!fs.existsSync(path.join(web, 'index.html'))) {
   console.error('ERROR: index.html غير موجود في جذر المستودع');
   process.exit(1);
