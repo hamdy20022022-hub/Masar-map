@@ -237,20 +237,41 @@ function renderRoute(){const {path:p}=hashParts();closeLightbox();
   if(p==='/discover')return discoverPage();if(p.startsWith('/discover/'))return articlePage(p.split('/')[2]);
   if(p==='/favorites')return favoritesPage();if(p==='/trip')return tripPage();if(p==='/map')return mapPage();if(p==='/about')return aboutPage();if(p==='/contact')return contactPage();return notFound()}
 function runOpening(){
-  if(window.__masarIntroDone)return;window.__masarIntroDone=true;
+  if(window.__masarIntroDone)return;
+  // لا توجد افتتاحية داخل تطبيق Android؛ يبدأ مباشرة بالصفحة الرئيسية.
+  if(window.Capacitor?.isNativePlatform?.()){window.__masarIntroDone=true;return;}
+  window.__masarIntroDone=true;
   try{if(sessionStorage.getItem('masar-intro-seen')==='1')return;sessionStorage.setItem('masar-intro-seen','1')}catch{}
-  if(currentPath()!=='/'||logoStill()||slowNet()||navigator.connection?.saveData)return;
+  if(currentPath()!=='/'||logoStill())return;
   const headerLogo=logoBox,slot=document.querySelector('.logo-link');if(!headerLogo||!slot)return;
   const overlay=document.createElement('div');overlay.className='masar-intro';overlay.setAttribute('aria-label','مسار');overlay.setAttribute('role','presentation');
   const flying=headerLogo.cloneNode(true);flying.classList.add('masar-intro-logo');
   const headerRect=headerLogo.getBoundingClientRect(),w=headerRect.width,h=headerRect.height;
   const startLeft=(innerWidth-w)/2,startTop=(innerHeight-h)/2;
   flying.style.width=w+'px';flying.style.height=h+'px';flying.style.left=startLeft+'px';flying.style.top=startTop+'px';
+  const want=headerLogo.closest('.header')?.classList.contains('transparent')?'white':'green';
+  const active=flying.querySelector('.la-'+want);
+  flying.querySelectorAll('.logo-anim>*').forEach(el=>{if(el!==active)el.remove()});
+  // شغّل نسخة الشعار المتحركة داخل شاشة الافتتاح نفسها، لا صورة PNG ثابتة.
+  if(active&&active.tagName==='IMG'&&active.dataset.still){
+    const apple=/Apple/.test(navigator.vendor||''),webm=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
+    if(!apple&&webm){
+      const v=document.createElement('video');v.className=active.className;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='auto';v.src='logo-head-'+want+'.webm';active.replaceWith(v);
+    }else{active.src='logo-head-'+want+'.webp';active.removeAttribute('data-still')}
+  }
   overlay.appendChild(flying);document.body.appendChild(overlay);headerLogo.style.visibility='hidden';
   flying.querySelectorAll('video').forEach(v=>{v.muted=true;v.loop=true;v.play().catch(()=>{})});
   const dx=headerRect.left-startLeft,dy=headerRect.top-startTop;
-  const motion=flying.animate([{transform:'translate(0,0) scale(1.08)'},{transform:'translate('+dx+'px,'+dy+'px) scale(1)'}],{duration:1750,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
-  overlay.animate([{opacity:1},{opacity:0.96,offset:.72},{opacity:0}],{duration:1750,easing:'ease-in-out',fill:'forwards'});
+  // 7.2 ثوانٍ لاستعراض حركة الشعار في المنتصف، ثم 2.4 ثانية لينتقل إلى مكانه في الهيدر.
+  const motion=flying.animate([
+    {transform:'translate(0,0) scale(2.12) rotate(-7deg)',offset:0},
+    {transform:'translate(0,0) scale(2.38) rotate(5deg)',offset:.16},
+    {transform:'translate(0,0) scale(2.18) rotate(-3deg)',offset:.34},
+    {transform:'translate(0,0) scale(2.3) rotate(2deg)',offset:.54},
+    {transform:'translate(0,0) scale(2.12) rotate(0deg)',offset:.75},
+    {transform:'translate('+dx+'px,'+dy+'px) scale(1) rotate(0deg)',offset:1}
+  ],{duration:9600,easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+  overlay.animate([{opacity:1,offset:0},{opacity:1,offset:.92},{opacity:0,offset:1}],{duration:9600,easing:'ease-in-out',fill:'forwards'});
   motion.finished.catch(()=>{}).then(()=>{overlay.remove();headerLogo.style.visibility='';});
 }
 function render(){const r=renderRoute();primeHero();requestAnimationFrame(runOpening);return r}
