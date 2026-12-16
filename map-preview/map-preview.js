@@ -1,18 +1,20 @@
 (function(){
+  try{maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js",null,true);}catch(error){console.warn("RTL text plugin:",error);}
   const data = window.MASAR_DATA || {};
   const govs = Array.isArray(data.governorates) ? data.governorates : (typeof governorates !== "undefined" ? governorates : []);
   const places = Array.isArray(data.destinations) ? data.destinations : (typeof destinations !== "undefined" ? destinations : []);
   const map = new maplibregl.Map({
     container:"map",
     center:[47.55,15.55],
-    zoom:4.55,
+    zoom:5.25,
     pitch:58,
     bearing:-12,
     maxPitch:82,
-    minZoom:3.2,
+    minZoom:4.6,
     maxZoom:15,
+    maxBounds:[[41.0,11.0],[56.0,20.5]],
     attributionControl:{compact:true},
-    style:"https://tiles.openfreemap.org/styles/dark"
+    style:"https://tiles.openfreemap.org/styles/bright"
   });
   const $=id=>document.getElementById(id);
   const markerRecords=[];
@@ -91,7 +93,8 @@
       },firstSymbol?firstSymbol.id:undefined);
     }catch(error){console.warn("3D building layer unavailable:",error);}
   }
-  map.on("style.load",add3DBuildings);
+  function improveBaseMap(){try{(map.getStyle().layers||[]).forEach(layer=>{const id=layer.id.toLowerCase();if(layer.type==="background")map.setPaintProperty(layer.id,"background-color","#d9d2bd");if(layer.type==="fill"&&id.includes("water"))map.setPaintProperty(layer.id,"fill-color","#075477");if(layer.type==="fill"&&(id.includes("landcover")||id.includes("landuse")))map.setPaintProperty(layer.id,"fill-color","#d6cfb8");if(layer.type==="line"&&id.includes("boundary"))map.setPaintProperty(layer.id,"line-color","#8b7358");});}catch(error){console.warn("Base map styling:",error);}}
+  map.on("style.load",()=>{improveBaseMap();add3DBuildings();});
   let terrainEnabled=false;
   function disableTerrain(message){
     if(!terrainEnabled)return;
@@ -112,9 +115,8 @@
     govs.forEach(g=>addMarker(g,"governorate"));
     places.forEach(p=>addMarker(p,"destination"));
     renderList();
-    const bounds=new maplibregl.LngLatBounds();
-    govs.forEach(g=>{if(Number.isFinite(+g.lat)&&Number.isFinite(+g.lng))bounds.extend([+g.lng,+g.lat]);});
-    if(!bounds.isEmpty())map.fitBounds(bounds,{padding:{top:120,bottom:100,left:100,right:410},maxZoom:5.4,duration:1500});
+    const bounds=new maplibregl.LngLatBounds([42.5,12.0],[54.7,19.5]);
+    map.fitBounds(bounds,{padding:{top:105,bottom:95,left:90,right:405},maxZoom:5.7,minZoom:4.8,duration:1200});
     const status=$("mapStatus");
     if(terrainEnabled){status.classList.add("done");setTimeout(()=>status.remove(),900);}
     else{status.textContent="الخريطة جاهزة — الوضع المسطح";status.classList.add("fallback");setTimeout(()=>status.classList.add("done"),2200);setTimeout(()=>status.remove(),2800);}
@@ -128,7 +130,7 @@
   $("mode2d").addEventListener("click",()=>{map.easeTo({pitch:0,bearing:0,duration:1200});$("mode2d").classList.add("active");$("mode3d").classList.remove("active");});
   $("zoomIn").addEventListener("click",()=>map.zoomTo(map.getZoom()+1,{duration:350}));
   $("zoomOut").addEventListener("click",()=>map.zoomTo(map.getZoom()-1,{duration:350}));
-  $("resetView").addEventListener("click",()=>{const b=new maplibregl.LngLatBounds();govs.forEach(g=>{if(Number.isFinite(+g.lat)&&Number.isFinite(+g.lng))b.extend([+g.lng,+g.lat]);});map.fitBounds(b,{padding:{top:120,bottom:100,left:100,right:410},maxZoom:5.4,duration:1300});});
+  $("resetView").addEventListener("click",()=>{const b=new maplibregl.LngLatBounds([42.5,12.0],[54.7,19.5]);map.fitBounds(b,{padding:{top:105,bottom:95,left:90,right:405},maxZoom:5.7,minZoom:4.8,duration:1300});});
   $("mapSearch").addEventListener("input",renderList);
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{activeTab=tab.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));renderList();}));
   document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{activeCategory=btn.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===btn));renderList();}));
