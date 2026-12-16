@@ -35,7 +35,7 @@
     const description=item.descAr||item.longAr||"اكتشف تفاصيل هذه الوجهة ومعالمها السياحية في مسار.";
     $("selectedCard").innerHTML='<img src="'+safe(img(item.image))+'" alt=""><div class="selected-copy"><strong>'+safe(title)+'</strong><p>'+safe(subtitle)+' · '+safe(description.slice(0,90))+'</p>'+(kind==="destination"?'<a href="/destinations/'+encodeURIComponent(item.id)+'">استكشف الوجهة ←</a>':'<a href="/governorates/'+encodeURIComponent(item.slug)+'">اكتشف المحافظة ←</a>')+'</div>';
     document.querySelectorAll(".place-card").forEach(el=>el.classList.toggle("selected",el.dataset.key===String(item.id||item.slug)));
-    if(fly&&Number.isFinite(+item.lat)&&Number.isFinite(+item.lng))map.flyTo({center:[+item.lng,+item.lat],zoom:kind==="destination"?9.1:7.2,pitch:62,bearing:-18,duration:1800,essential:true});
+    if(fly&&Number.isFinite(+item.lat)&&Number.isFinite(+item.lng)){const landmark=["shibam","dar-al-hajar"].includes(item.id);map.flyTo({center:[+item.lng,+item.lat],zoom:kind==="destination"?(landmark?15.4:13.8):7.2,pitch:landmark?68:62,bearing:landmark?-24:-18,duration:2200,essential:true});}
   }
   function addMarker(item,kind){
     if(!Number.isFinite(+item.lat)||!Number.isFinite(+item.lng))return;
@@ -81,13 +81,13 @@
         type:"fill-extrusion",
         source:"openmaptiles",
         "source-layer":"building",
-        minzoom:13,
+        minzoom:11,
         filter:["all",["==",["geometry-type"],"Polygon"],["!=",["get","hide_3d"],true]],
         paint:{
           "fill-extrusion-color":["interpolate",["linear"],["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],8],0,"#66877b",30,"#b8a889",100,"#e0c99f"],
-          "fill-extrusion-height":["interpolate",["linear"],["zoom"],13,0,15,["max",["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],8],8]],
+          "fill-extrusion-height":["max",["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],8],8],
           "fill-extrusion-base":["coalesce",["to-number",["get","render_min_height"]],["to-number",["get","min_height"]],0],
-          "fill-extrusion-opacity":0.92,
+          "fill-extrusion-opacity":0.96,
           "fill-extrusion-vertical-gradient":true
         }
       },firstSymbol?firstSymbol.id:undefined);
