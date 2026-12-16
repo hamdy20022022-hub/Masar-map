@@ -1,5 +1,5 @@
 /* MASAR PWA service worker: cache the shell only; never cache Supabase data. */
-const CACHE_NAME = "masar-shell-v3";
+const CACHE_NAME = "masar-shell-v4";
 
 const APP_SHELL = [
   "/", "/index.html", "/styles.css", "/assistant.css", "/data.js",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "/supabase-config.js", "/supabase-public.js", "/reviews.js", "/contacts.js",
   "/assistant-engine.js", "/robot-chest-fix.js", "/assistant.js",
   "/robot3d.js",
+  "/map-preview.html", "/map-preview/map-preview.css", "/map-preview/map-preview.js",
   "/logo-green.png", "/pwa-icon-192.png", "/pwa-icon-512.png",
   "/apple-touch-icon.png", "/manifest.webmanifest"
 ];
