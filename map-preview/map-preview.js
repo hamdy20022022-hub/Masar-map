@@ -24,7 +24,7 @@
   function markerElement(kind){
     const el=document.createElement("button");
     el.className="masar-marker"+(kind==="destination"?" destination":"");
-    el.type="button";el.setAttribute("aria-label",kind==="destination"?"وجهة سياحية":"محافظة");
+    el.type="button";\n    const markerName=item.ar||item.name||"وجهة";\n    el.setAttribute("aria-label",markerName);\n    el.title=markerName;
     return el;
   }
   function selectPlace(item,kind,fly=true){
