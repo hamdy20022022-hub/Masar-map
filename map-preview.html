@@ -29,8 +29,9 @@
       <div class="map-heading"><span class="eyebrow">اكتشف · استكشف · خطط</span><h1>اليمن على الخريطة</h1><p>من قمم الجبال إلى سواحل البحر.. كل وجهة أقرب.</p></div>
       <div class="map-mode"><button id="mode3d" class="mode-btn active">3D <span>تضاريس</span></button><button id="mode2d" class="mode-btn">2D <span>مسطحة</span></button></div>
     </div>
-    <aside class="explore-panel">
-      <div class="panel-head"><div><span class="eyebrow">دليلك الجغرافي</span><h2>استكشف الوجهات</h2></div><span class="count" id="resultCount">22 محافظة</span></div>
+    <button id="panelToggle" class="panel-toggle" type="button" aria-expanded="false" aria-controls="explorePanel"><span class="toggle-icon">☷</span><span>دليلك الجغرافي</span></button>
+    <aside id="explorePanel" class="explore-panel" aria-label="دليلك الجغرافي">
+      <div class="panel-head"><div class="panel-heading-copy"><span class="eyebrow">دليلك الجغرافي</span><h2>استكشف الوجهات</h2></div><div class="panel-head-actions"><span class="count" id="resultCount">22 محافظة</span><button id="panelClose" class="panel-close" type="button" aria-label="إغلاق الدليل">×</button></div></div>
       <label class="searchbox"><span>⌕</span><input id="mapSearch" type="search" placeholder="ابحث عن مدينة أو وجهة..." autocomplete="off"><kbd>⌕</kbd></label>
       <div class="tabs"><button class="tab active" data-tab="destinations">الوجهات</button><button class="tab" data-tab="governorates">المحافظات</button></div>
       <div class="filters" id="categoryFilters">
