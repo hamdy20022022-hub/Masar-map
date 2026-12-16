@@ -18,7 +18,7 @@
         masarBase:{type:"raster",tiles:["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"],tileSize:256,attribution:"© OpenStreetMap contributors © CARTO",maxzoom:19},
       },
       layers:[
-        {id:"background",type:"background",paint:{"background-color":"#142c27"}},
+        {id:"background",type:"background",paint:{"background-color":"#174d43"}},
         {id:"basemap",type:"raster",source:"masarBase",paint:{"raster-opacity":0.92,"raster-saturation":-0.45,"raster-contrast":0.08}},
       ],
       sky:{"sky-color":"#a7b7b1","horizon-color":"#e1d3b6","fog-color":"#d6c9ac","fog-ground-blend":0.2,"horizon-fog-blend":0.1,"sky-horizon-blend":0.4}
