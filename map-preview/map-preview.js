@@ -1,5 +1,15 @@
 (function(){
   try{maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js",null,true);}catch(error){console.warn("RTL text plugin:",error);}
+  // سجل مشاهدة مشهد البداية فور بدء السكربت، وليس بعد اكتمال تحميل الخريطة.
+  // هذا يمنع تكرار الحركة حتى عند تحديث الصفحة أثناء تحميل البلاطات.
+  const INTRO_KEY="masar-map-intro-seen-v2";
+  let introSeen=false;
+  try{introSeen=localStorage.getItem(INTRO_KEY)==="1";}catch(e){}
+  try{
+    if(document.cookie.split("; ").some(item=>item==="masarMapIntroSeen=1"))introSeen=true;
+    if(!introSeen)document.cookie="masarMapIntroSeen=1; Max-Age=31536000; Path=/; SameSite=Lax";
+    if(!introSeen)localStorage.setItem(INTRO_KEY,"1");
+  }catch(e){}
   const data = window.MASAR_DATA || {};
   const govs = Array.isArray(data.governorates) ? data.governorates : (typeof governorates !== "undefined" ? governorates : []);
   const places = Array.isArray(data.destinations) ? data.destinations : (typeof destinations !== "undefined" ? destinations : []);
@@ -131,10 +141,7 @@
     places.forEach(p=>addMarker(p,"destination"));
     renderList();
     const bounds=new maplibregl.LngLatBounds([42.5,12.0],[54.7,19.5]);
-    let introSeen=false;
-    try{introSeen=localStorage.getItem("masar-map-intro-seen-v1")==="1";}catch(e){}
     map.fitBounds(bounds,{padding:{top:105,bottom:95,left:90,right:90},maxZoom:5.7,minZoom:4.8,duration:introSeen?0:1200});
-    if(!introSeen){try{localStorage.setItem("masar-map-intro-seen-v1","1");}catch(e){}}
     const status=$("mapStatus");
     if(terrainEnabled){status.classList.add("done");setTimeout(()=>status.remove(),900);}
     else{status.textContent="الخريطة جاهزة — الوضع المسطح";status.classList.add("fallback");setTimeout(()=>status.classList.add("done"),2200);setTimeout(()=>status.remove(),2800);}
