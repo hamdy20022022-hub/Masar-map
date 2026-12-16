@@ -1,6 +1,7 @@
 (function(){
-  const govs = Array.isArray(governorates) ? governorates : [];
-  const places = Array.isArray(destinations) ? destinations : [];
+  const data = window.MASAR_DATA || {};
+  const govs = Array.isArray(data.governorates) ? data.governorates : (typeof governorates !== "undefined" ? governorates : []);
+  const places = Array.isArray(data.destinations) ? data.destinations : (typeof destinations !== "undefined" ? destinations : []);
   const map = new maplibregl.Map({
     container:"map",
     center:[47.55,15.55],
@@ -15,14 +16,11 @@
       version:8,
       sources:{
         masarBase:{type:"raster",tiles:["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"],tileSize:256,attribution:"© OpenStreetMap contributors © CARTO",maxzoom:19},
-        masarTerrain:{type:"raster-dem",url:"https://demotiles.maplibre.org/terrain-tiles/tiles.json",tileSize:256}
       },
       layers:[
         {id:"background",type:"background",paint:{"background-color":"#142c27"}},
         {id:"basemap",type:"raster",source:"masarBase",paint:{"raster-opacity":0.92,"raster-saturation":-0.45,"raster-contrast":0.08}},
-        {id:"terrain-shade",type:"hillshade",source:"masarTerrain",paint:{"hillshade-exaggeration":0.55,"hillshade-shadow-color":"#14231e","hillshade-highlight-color":"#d6c19a","hillshade-accent-color":"#806c4b","hillshade-illumination-direction":315}}
       ],
-      terrain:{source:"masarTerrain",exaggeration:1.35},
       sky:{"sky-color":"#a7b7b1","horizon-color":"#e1d3b6","fog-color":"#d6c9ac","fog-ground-blend":0.2,"horizon-fog-blend":0.1,"sky-horizon-blend":0.4}
     }
   });
@@ -81,20 +79,39 @@
       marker.getElement().style.display=visible?"block":"none";
     });
   }
+  let terrainEnabled=false;
+  function disableTerrain(message){
+    if(!terrainEnabled)return;
+    terrainEnabled=false;
+    try{map.setTerrain(null);}catch(e){}
+    if(map.getLayer("terrain-shade"))map.removeLayer("terrain-shade");
+    const status=$("mapStatus");
+    if(status){status.textContent=message||"الخريطة جاهزة — الوضع المسطح متاح";status.classList.add("fallback");}
+    $("mode3d").classList.remove("active");$("mode2d").classList.add("active");
+  }
   map.on("load",()=>{
-    try{map.setTerrain({source:"masarTerrain",exaggeration:1.35});}catch(e){console.warn("Terrain setup:",e);}
+    try{
+      map.addSource("masarTerrain",{type:"raster-dem",tiles:["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"],tileSize:256,encoding:"terrarium",maxzoom:15});
+      map.addLayer({id:"terrain-shade",type:"hillshade",source:"masarTerrain",paint:{"hillshade-exaggeration":0.55,"hillshade-shadow-color":"#174d43","hillshade-highlight-color":"#f1e8d3","hillshade-accent-color":"#71807b","hillshade-illumination-direction":315}});
+      map.setTerrain({source:"masarTerrain",exaggeration:1.2});
+      terrainEnabled=true;
+    }catch(e){console.warn("Terrain unavailable; keeping base map:",e);disableTerrain("الخريطة جاهزة — التضاريس غير متاحة حاليًا");}
     govs.forEach(g=>addMarker(g,"governorate"));
     places.forEach(p=>addMarker(p,"destination"));
     renderList();
     const bounds=new maplibregl.LngLatBounds();
     govs.forEach(g=>{if(Number.isFinite(+g.lat)&&Number.isFinite(+g.lng))bounds.extend([+g.lng,+g.lat]);});
     if(!bounds.isEmpty())map.fitBounds(bounds,{padding:{top:120,bottom:100,left:100,right:410},maxZoom:5.4,duration:1500});
-    $("mapStatus").classList.add("done");
-    setTimeout(()=>$("mapStatus").remove(),650);
+    const status=$("mapStatus");
+    if(terrainEnabled){status.classList.add("done");setTimeout(()=>status.remove(),900);}
+    else{status.textContent="الخريطة جاهزة — الوضع المسطح";status.classList.add("fallback");setTimeout(()=>status.classList.add("done"),2200);setTimeout(()=>status.remove(),2800);}
     map.resize();
   });
-  map.on("error",e=>{if(e?.error)console.warn("Map tile:",e.error.message);});
-  $("mode3d").addEventListener("click",()=>{map.easeTo({pitch:60,bearing:-12,duration:1400});$("mode3d").classList.add("active");$("mode2d").classList.remove("active");});
+  map.on("error",e=>{
+    if(e?.error)console.warn("Map resource:",e.error.message);
+    if(e?.sourceId==="masarTerrain"||e?.source?.id==="masarTerrain")disableTerrain("الخريطة جاهزة — تعذر تحميل التضاريس، تم تشغيل الخريطة المسطحة");
+  });
+  $("mode3d").addEventListener("click",()=>{map.easeTo({pitch:terrainEnabled?60:48,bearing:-12,duration:1400});$("mode3d").classList.add("active");$("mode2d").classList.remove("active");});
   $("mode2d").addEventListener("click",()=>{map.easeTo({pitch:0,bearing:0,duration:1200});$("mode2d").classList.add("active");$("mode3d").classList.remove("active");});
   $("zoomIn").addEventListener("click",()=>map.zoomTo(map.getZoom()+1,{duration:350}));
   $("zoomOut").addEventListener("click",()=>map.zoomTo(map.getZoom()-1,{duration:350}));
