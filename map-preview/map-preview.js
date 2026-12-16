@@ -116,7 +116,7 @@
     places.forEach(p=>addMarker(p,"destination"));
     renderList();
     const bounds=new maplibregl.LngLatBounds([42.5,12.0],[54.7,19.5]);
-    map.fitBounds(bounds,{padding:{top:105,bottom:95,left:90,right:405},maxZoom:5.7,minZoom:4.8,duration:1200});
+    map.fitBounds(bounds,{padding:{top:105,bottom:95,left:90,right:90},maxZoom:5.7,minZoom:4.8,duration:1200});
     const status=$("mapStatus");
     if(terrainEnabled){status.classList.add("done");setTimeout(()=>status.remove(),900);}
     else{status.textContent="الخريطة جاهزة — الوضع المسطح";status.classList.add("fallback");setTimeout(()=>status.classList.add("done"),2200);setTimeout(()=>status.remove(),2800);}
@@ -130,7 +130,16 @@
   $("mode2d").addEventListener("click",()=>{map.easeTo({pitch:0,bearing:0,duration:1200});$("mode2d").classList.add("active");$("mode3d").classList.remove("active");});
   $("zoomIn").addEventListener("click",()=>map.zoomTo(map.getZoom()+1,{duration:350}));
   $("zoomOut").addEventListener("click",()=>map.zoomTo(map.getZoom()-1,{duration:350}));
-  $("resetView").addEventListener("click",()=>{const b=new maplibregl.LngLatBounds([42.5,12.0],[54.7,19.5]);map.fitBounds(b,{padding:{top:105,bottom:95,left:90,right:405},maxZoom:5.7,minZoom:4.8,duration:1300});});
+  $("resetView").addEventListener("click",()=>{const b=new maplibregl.LngLatBounds([42.5,12.0],[54.7,19.5]);map.fitBounds(b,{padding:{top:105,bottom:95,left:90,right:90},maxZoom:5.7,minZoom:4.8,duration:1300});});
+  const panelToggle=$("panelToggle"),panelClose=$("panelClose");
+  function setPanelOpen(open){
+    document.body.classList.toggle("panel-open",open);
+    panelToggle.setAttribute("aria-expanded",String(open));
+    map.resize();
+  }
+  panelToggle.addEventListener("click",()=>setPanelOpen(true));
+  panelClose.addEventListener("click",()=>setPanelOpen(false));
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")setPanelOpen(false);});
   $("mapSearch").addEventListener("input",renderList);
   document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{activeTab=tab.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===tab));renderList();}));
   document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{activeCategory=btn.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===btn));renderList();}));
