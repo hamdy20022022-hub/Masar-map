@@ -21,7 +21,7 @@
   let activeTab="destinations",activeCategory="all",selected=null;
   const safe=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const img=(v)=>v?"/"+String(v).replace(/^\//,""):"/hero.jpg";
-  function markerElement(kind){
+  function markerElement(kind,item){
     const el=document.createElement("button");
     el.className="masar-marker"+(kind==="destination"?" destination":"");
     el.type="button";\n    const markerName=item.ar||item.name||"وجهة";\n    el.setAttribute("aria-label",markerName);\n    el.title=markerName;
@@ -39,7 +39,7 @@
   }
   function addMarker(item,kind){
     if(!Number.isFinite(+item.lat)||!Number.isFinite(+item.lng))return;
-    const el=markerElement(kind);
+    const el=markerElement(kind,item);
     const marker=new maplibregl.Marker({element:el,anchor:"center"})
       .setLngLat([+item.lng,+item.lat]).addTo(map);
     el.addEventListener("click",()=>selectPlace(item,kind,false));
