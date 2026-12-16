@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#174d43">
+  <title>خريطة مسار ثلاثية الأبعاد | اكتشف اليمن</title>
+  <meta name="description" content="استكشف اليمن بخريطة سياحية تفاعلية ثلاثية الأبعاد من مسار.">
+  <link rel="icon" href="/pwa-icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+  <link href="/map-preview/map-preview.css" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="مسار - الصفحة الرئيسية"><img src="/logo-white.png" alt="مسار"></a>
+    <div class="top-copy"><span class="eyebrow">MASAR · تجربة استكشافية</span><strong>اليمن من زاوية جديدة</strong></div>
+    <div class="top-actions">
+      <span class="preview-pill"><i></i> نسخة تجريبية مستقلة</span>
+      <a class="back-link" href="/">العودة إلى مسار <b>←</b></a>
+    </div>
+  </header>
+  <main class="map-shell">
+    <div id="map" aria-label="خريطة اليمن السياحية ثلاثية الأبعاد"></div>
+    <div class="map-vignette"></div>
+    <div class="map-topline">
+      <div class="map-heading"><span class="eyebrow">اكتشف · استكشف · خطط</span><h1>اليمن على الخريطة</h1><p>من قمم الجبال إلى سواحل البحر.. كل وجهة أقرب.</p></div>
+      <div class="map-mode"><button id="mode3d" class="mode-btn active">3D <span>تضاريس</span></button><button id="mode2d" class="mode-btn">2D <span>مسطحة</span></button></div>
+    </div>
+    <button id="panelToggle" class="panel-toggle" type="button" aria-expanded="false" aria-controls="explorePanel"><span class="toggle-icon">☷</span><span>دليلك الجغرافي</span></button>
+    <aside id="explorePanel" class="explore-panel" aria-label="دليلك الجغرافي">
+      <div class="panel-head"><div class="panel-heading-copy"><span class="eyebrow">دليلك الجغرافي</span><h2>استكشف الوجهات</h2></div><div class="panel-head-actions"><span class="count" id="resultCount">22 محافظة</span><button id="panelClose" class="panel-close" type="button" aria-label="إغلاق الدليل">×</button></div></div>
+      <label class="searchbox"><span>⌕</span><input id="mapSearch" type="search" placeholder="ابحث عن مدينة أو وجهة..." autocomplete="off"><kbd>⌕</kbd></label>
+      <div class="tabs"><button class="tab active" data-tab="destinations">الوجهات</button><button class="tab" data-tab="governorates">المحافظات</button></div>
+      <div class="filters" id="categoryFilters">
+        <button class="filter active" data-category="all">الكل</button>
+        <button class="filter" data-category="historic">تاريخية</button>
+        <button class="filter" data-category="nature">طبيعة</button>
+        <button class="filter" data-category="beach">شواطئ</button>
+        <button class="filter" data-category="island">جزر</button>
+      </div>
+      <div class="list-title"><span id="listTitle">وجهات تستحق الاكتشاف</span><span class="live-dot">● مباشر</span></div>
+      <div id="placeList" class="place-list"></div>
+      <div class="panel-foot"><span class="foot-mark">✦</span><span>كل مكان يحمل حكاية يمنية</span><span class="foot-line"></span></div>
+    </aside>
+    <div class="map-tools">
+      <button id="zoomIn" aria-label="تكبير">＋</button><button id="zoomOut" aria-label="تصغير">−</button><button id="resetView" aria-label="إعادة ضبط الخريطة">⌖</button>
+    </div>
+    <div class="map-caption"><span class="terrain-icon">⛰</span><span>تضاريس ثلاثية الأبعاد</span><i></i><span>اليمن · 22 محافظة</span></div>
+    <section id="selectedCard" class="selected-card hidden" aria-live="polite"></section>
+    <div id="mapStatus" class="map-status"><span class="spinner"></span> جارٍ تحميل التضاريس...</div>
+  </main>
+  <script src="/data.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+  <script src="/map-preview/map-preview.js"></script>
+</body>
+</html>
