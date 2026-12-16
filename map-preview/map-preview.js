@@ -7,11 +7,11 @@
     container:"map",
     center:[47.55,15.55],
     zoom:5.25,
-    pitch:58,
+    pitch:64,
     bearing:-12,
     maxPitch:82,
     minZoom:4.6,
-    maxZoom:15,
+    maxZoom:17,
     maxBounds:[[41.0,11.0],[56.0,20.5]],
     attributionControl:{compact:true},
     style:"https://tiles.openfreemap.org/styles/bright"
@@ -35,7 +35,7 @@
     const description=item.descAr||item.longAr||"اكتشف تفاصيل هذه الوجهة ومعالمها السياحية في مسار.";
     $("selectedCard").innerHTML='<img src="'+safe(img(item.image))+'" alt=""><div class="selected-copy"><strong>'+safe(title)+'</strong><p>'+safe(subtitle)+' · '+safe(description.slice(0,90))+'</p>'+(kind==="destination"?'<a href="/destinations/'+encodeURIComponent(item.id)+'">استكشف الوجهة ←</a>':'<a href="/governorates/'+encodeURIComponent(item.slug)+'">اكتشف المحافظة ←</a>')+'</div>';
     document.querySelectorAll(".place-card").forEach(el=>el.classList.toggle("selected",el.dataset.key===String(item.id||item.slug)));
-    if(fly&&Number.isFinite(+item.lat)&&Number.isFinite(+item.lng)){const landmark=["shibam","dar-al-hajar"].includes(item.id);map.flyTo({center:[+item.lng,+item.lat],zoom:kind==="destination"?(landmark?15.4:13.8):7.2,pitch:landmark?68:62,bearing:landmark?-24:-18,duration:2200,essential:true});}
+    if(fly&&Number.isFinite(+item.lat)&&Number.isFinite(+item.lng)){const landmark=["shibam","dar-al-hajar"].includes(item.id);map.flyTo({center:[+item.lng,+item.lat],zoom:kind==="destination"?(landmark?16.4:14.4):7.2,pitch:landmark?74:66,bearing:landmark?-24:-18,duration:2200,essential:true});}
   }
   function addMarker(item,kind){
     if(!Number.isFinite(+item.lat)||!Number.isFinite(+item.lng))return;
@@ -81,14 +81,27 @@
         type:"fill-extrusion",
         source:"openmaptiles",
         "source-layer":"building",
-        minzoom:11,
+        minzoom:10,
         filter:["all",["==",["geometry-type"],"Polygon"],["!=",["get","hide_3d"],true]],
         paint:{
           "fill-extrusion-color":["interpolate",["linear"],["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],8],0,"#66877b",30,"#b8a889",100,"#e0c99f"],
-          "fill-extrusion-height":["max",["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],8],8],
-          "fill-extrusion-base":["coalesce",["to-number",["get","render_min_height"]],["to-number",["get","min_height"]],0],
-          "fill-extrusion-opacity":0.96,
+          "fill-extrusion-height":["max",["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],["*",["to-number",["get","building:levels"]],3.2],6],6],
+          "fill-extrusion-base":["coalesce",["to-number",["get","render_min_height"]],["to-number",["get","min_height"]],["*",["to-number",["get","building:min_level"]],3.2],0],
+          "fill-extrusion-opacity":0.99,
           "fill-extrusion-vertical-gradient":true
+        }
+      },firstSymbol?firstSymbol.id:undefined);
+      map.addLayer({
+        id:"masar-3d-building-edges",
+        type:"line",
+        source:"openmaptiles",
+        "source-layer":"building",
+        minzoom:12,
+        filter:["==",["geometry-type"],"Polygon"],
+        paint:{
+          "line-color":"#6f5945",
+          "line-width":["interpolate",["linear"],["zoom"],12,0.25,16,0.8],
+          "line-opacity":0.48
         }
       },firstSymbol?firstSymbol.id:undefined);
     }catch(error){console.warn("3D building layer unavailable:",error);}
@@ -108,8 +121,8 @@
   map.on("load",()=>{
     try{
       map.addSource("masarTerrain",{type:"raster-dem",tiles:["https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png"],tileSize:256,encoding:"terrarium",maxzoom:15});
-      map.addLayer({id:"terrain-shade",type:"hillshade",source:"masarTerrain",paint:{"hillshade-exaggeration":0.55,"hillshade-shadow-color":"#174d43","hillshade-highlight-color":"#f1e8d3","hillshade-accent-color":"#71807b","hillshade-illumination-direction":315}});
-      map.setTerrain({source:"masarTerrain",exaggeration:1.2});
+      map.addLayer({id:"terrain-shade",type:"hillshade",source:"masarTerrain",paint:{"hillshade-exaggeration":0.82,"hillshade-shadow-color":"#174d43","hillshade-highlight-color":"#f1e8d3","hillshade-accent-color":"#71807b","hillshade-illumination-direction":315}});
+      map.setTerrain({source:"masarTerrain",exaggeration:1.7});
       terrainEnabled=true;
     }catch(e){console.warn("Terrain unavailable; keeping base map:",e);disableTerrain("الخريطة جاهزة — التضاريس غير متاحة حاليًا");}
     govs.forEach(g=>addMarker(g,"governorate"));
@@ -126,7 +139,7 @@
     if(e?.error)console.warn("Map resource:",e.error.message);
     if(e?.sourceId==="masarTerrain"||e?.source?.id==="masarTerrain")disableTerrain("الخريطة جاهزة — تعذر تحميل التضاريس، تم تشغيل الخريطة المسطحة");
   });
-  $("mode3d").addEventListener("click",()=>{map.easeTo({pitch:terrainEnabled?60:48,bearing:-12,duration:1400});$("mode3d").classList.add("active");$("mode2d").classList.remove("active");});
+  $("mode3d").addEventListener("click",()=>{map.easeTo({pitch:terrainEnabled?68:54,bearing:-12,duration:1400});$("mode3d").classList.add("active");$("mode2d").classList.remove("active");});
   $("mode2d").addEventListener("click",()=>{map.easeTo({pitch:0,bearing:0,duration:1200});$("mode2d").classList.add("active");$("mode3d").classList.remove("active");});
   $("zoomIn").addEventListener("click",()=>map.zoomTo(map.getZoom()+1,{duration:350}));
   $("zoomOut").addEventListener("click",()=>map.zoomTo(map.getZoom()-1,{duration:350}));
