@@ -12,17 +12,7 @@
     minZoom:3.2,
     maxZoom:15,
     attributionControl:{compact:true},
-    style:{
-      version:8,
-      sources:{
-        masarBase:{type:"raster",tiles:["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"],tileSize:256,attribution:"© OpenStreetMap contributors © CARTO",maxzoom:19},
-      },
-      layers:[
-        {id:"background",type:"background",paint:{"background-color":"#174d43"}},
-        {id:"basemap",type:"raster",source:"masarBase",paint:{"raster-opacity":0.92,"raster-saturation":-0.45,"raster-contrast":0.08}},
-      ],
-      sky:{"sky-color":"#a7b7b1","horizon-color":"#e1d3b6","fog-color":"#d6c9ac","fog-ground-blend":0.2,"horizon-fog-blend":0.1,"sky-horizon-blend":0.4}
-    }
+    style:"https://tiles.openfreemap.org/styles/dark"
   });
   const $=id=>document.getElementById(id);
   const markerRecords=[];
@@ -79,6 +69,29 @@
       marker.getElement().style.display=visible?"block":"none";
     });
   }
+  function add3DBuildings(){
+    try{
+      if(!map.getSource("openmaptiles")||map.getLayer("masar-3d-buildings"))return;
+      const layers=map.getStyle().layers||[];
+      const firstSymbol=layers.find(layer=>layer.type==="symbol");
+      map.addLayer({
+        id:"masar-3d-buildings",
+        type:"fill-extrusion",
+        source:"openmaptiles",
+        "source-layer":"building",
+        minzoom:13,
+        filter:["all",["==",["geometry-type"],"Polygon"],["!=",["get","hide_3d"],true]],
+        paint:{
+          "fill-extrusion-color":["interpolate",["linear"],["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],8],0,"#66877b",30,"#b8a889",100,"#e0c99f"],
+          "fill-extrusion-height":["interpolate",["linear"],["zoom"],13,0,15,["max",["coalesce",["to-number",["get","render_height"]],["to-number",["get","height"]],8],8]],
+          "fill-extrusion-base":["coalesce",["to-number",["get","render_min_height"]],["to-number",["get","min_height"]],0],
+          "fill-extrusion-opacity":0.92,
+          "fill-extrusion-vertical-gradient":true
+        }
+      },firstSymbol?firstSymbol.id:undefined);
+    }catch(error){console.warn("3D building layer unavailable:",error);}
+  }
+  map.on("style.load",add3DBuildings);
   let terrainEnabled=false;
   function disableTerrain(message){
     if(!terrainEnabled)return;
