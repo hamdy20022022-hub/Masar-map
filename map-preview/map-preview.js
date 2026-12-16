@@ -24,7 +24,10 @@
   function markerElement(kind,item){
     const el=document.createElement("button");
     el.className="masar-marker"+(kind==="destination"?" destination":"");
-    el.type="button";\n    const markerName=item.ar||item.name||"وجهة";\n    el.setAttribute("aria-label",markerName);\n    el.title=markerName;
+    el.type="button";
+    const markerName=item.ar||item.name||"وجهة";
+    el.setAttribute("aria-label",markerName);
+    el.title=markerName;
     return el;
   }
   function selectPlace(item,kind,fly=true){
@@ -110,10 +113,9 @@
   map.on("style.load",()=>{improveBaseMap();add3DBuildings();});
   let terrainEnabled=false;
   function disableTerrain(message){
-    if(!terrainEnabled)return;
     terrainEnabled=false;
     try{map.setTerrain(null);}catch(e){}
-    if(map.getLayer("terrain-shade"))map.removeLayer("terrain-shade");
+    try{if(map.getLayer("terrain-shade"))map.removeLayer("terrain-shade");}catch(e){}
     const status=$("mapStatus");
     if(status){status.textContent=message||"الخريطة جاهزة — الوضع المسطح متاح";status.classList.add("fallback");}
     $("mode3d").classList.remove("active");$("mode2d").classList.add("active");
@@ -129,10 +131,15 @@
     places.forEach(p=>addMarker(p,"destination"));
     renderList();
     const bounds=new maplibregl.LngLatBounds([42.5,12.0],[54.7,19.5]);
-    map.fitBounds(bounds,{padding:{top:105,bottom:95,left:90,right:90},maxZoom:5.7,minZoom:4.8,duration:1200});
+    let introSeen=false;
+    try{introSeen=localStorage.getItem("masar-map-intro-seen-v1")==="1";}catch(e){}
+    map.fitBounds(bounds,{padding:{top:105,bottom:95,left:90,right:90},maxZoom:5.7,minZoom:4.8,duration:introSeen?0:1200});
+    if(!introSeen){try{localStorage.setItem("masar-map-intro-seen-v1","1");}catch(e){}}
     const status=$("mapStatus");
     if(terrainEnabled){status.classList.add("done");setTimeout(()=>status.remove(),900);}
     else{status.textContent="الخريطة جاهزة — الوضع المسطح";status.classList.add("fallback");setTimeout(()=>status.classList.add("done"),2200);setTimeout(()=>status.remove(),2800);}
+    // التضاريس تحسين اختياري؛ لا نسمح لتعثر بلاطات الارتفاع بحجب الخريطة الأساسية.
+    setTimeout(()=>{try{if(terrainEnabled&&!map.isSourceLoaded("masarTerrain"))disableTerrain("الخريطة جاهزة — تعذر تحميل التضاريس، تم تشغيل الخريطة الأساسية");}catch(e){disableTerrain("الخريطة جاهزة — تم تشغيل الخريطة الأساسية");}},10000);
     map.resize();
   });
   map.on("error",e=>{
