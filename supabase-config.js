@@ -10,3 +10,10 @@ window.MASAR_SUPABASE_CONFIG = {
   // اسم حاوية الصور (Storage bucket) التي ينشئها supabase-multi-images.sql
   imagesBucket: 'masar-images'
 };
+// تأكيد البريد قبل التعليق: يُحمَّل بعد reviews.js
+document.addEventListener('DOMContentLoaded', function () {
+  if (!window.MasarReviews) return;
+  var s = document.createElement('script');
+  s.src = '/reviews-verify.js';
+  document.body.appendChild(s);
+});
