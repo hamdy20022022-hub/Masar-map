@@ -9,9 +9,15 @@ module.exports = async function handler(req, res) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'AI service is not configured' });
 
+  const contentLength = Number(req.headers['content-length'] || 0);
+  if (contentLength > 4096) return res.status(413).json({ error: 'Request body is too large' });
+
   let body = req.body;
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch (_) { body = null; }
+  }
+  if (body && typeof body === 'object' && JSON.stringify(body).length > 4096) {
+    return res.status(413).json({ error: 'Request body is too large' });
   }
   const message = body && typeof body.message === 'string' ? body.message.trim().slice(0, 200) : '';
   const language = body && body.language === 'en' ? 'en' : 'ar';
