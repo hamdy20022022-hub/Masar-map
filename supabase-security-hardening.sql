@@ -57,3 +57,46 @@ CREATE POLICY "Admins read masar images"
 -- Storage schema is Supabase-managed; its object table remains RLS-enabled.
 -- No anon policy exists on storage.objects. Public image downloads are intentional
 -- because the masar-images bucket is configured as public.
+
+-- Admin authorization helper is kept outside the exposed Data API schema.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated;
+CREATE OR REPLACE FUNCTION private.is_admin()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles p
+    WHERE p.id = (SELECT auth.uid()) AND p.role = 'admin'
+  );
+$function$;
+REVOKE ALL ON FUNCTION private.is_admin() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.is_admin() TO authenticated;
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path = ''
+AS $function$ SELECT private.is_admin(); $function$;
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+
+-- Only anonymous visitors need public read/insert policies.
+-- Authenticated admin access is covered by each table's "Admins manage ..." policy.
+DROP POLICY IF EXISTS "Public read published articles" ON public.articles;
+CREATE POLICY "Public read published articles" ON public.articles FOR SELECT TO anon USING (published = true);
+DROP POLICY IF EXISTS "Public read Masar categories" ON public.categories;
+CREATE POLICY "Public read Masar categories" ON public.categories FOR SELECT TO anon USING (true);
+DROP POLICY IF EXISTS "Public read published destination images" ON public.destination_images;
+CREATE POLICY "Public read published destination images" ON public.destination_images FOR SELECT TO anon
+USING (EXISTS (SELECT 1 FROM public.destinations d WHERE d.id = destination_images.destination_id AND d.published = true));
+DROP POLICY IF EXISTS "Public read published Masar destinations" ON public.destinations;
+CREATE POLICY "Public read published Masar destinations" ON public.destinations FOR SELECT TO anon USING (published = true);
+DROP POLICY IF EXISTS "Public read Masar governorates" ON public.governorates;
+CREATE POLICY "Public read Masar governorates" ON public.governorates FOR SELECT TO anon USING (true);
+DROP POLICY IF EXISTS "Public read active site images" ON public.site_images;
+CREATE POLICY "Public read active site images" ON public.site_images FOR SELECT TO anon USING (active = true);
+DROP POLICY IF EXISTS "Public read site settings" ON public.site_settings;
+CREATE POLICY "Public read site settings" ON public.site_settings FOR SELECT TO anon
+USING (key IN ('phone','phone_display','whatsapp','phone2','phone_display2','whatsapp2','email','instagram','instagram_handle','facebook','x','youtube','tiktok','snapchat','telegram','linkedin','custom1_label','custom1_url','custom2_label','custom2_url','custom3_label','custom3_url','use_db_only'));
+DROP POLICY IF EXISTS "Public read approved reviews" ON public.reviews;
+CREATE POLICY "Public read approved reviews" ON public.reviews FOR SELECT TO anon USING (approved = true);
+DROP POLICY IF EXISTS "Public add reviews" ON public.reviews;
+CREATE POLICY "Public add reviews" ON public.reviews FOR INSERT TO anon WITH CHECK (approved = false);
