@@ -23,6 +23,10 @@ create index if not exists reviews_destination_idx on public.reviews (destinatio
 
 alter table public.reviews enable row level security;
 
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+
 create or replace function private.has_verified_email()
 returns boolean language sql stable security definer set search_path = ''
 as $function$
