@@ -8,7 +8,7 @@ create table if not exists public.reviews (
   name           text        not null,
   rating         smallint    not null,
   comment        text        not null,
-  approved       boolean     not null default true,    -- false = مخفي عن العامة
+  approved       boolean     not null default false,   -- لا يظهر التقييم إلا بعد اعتماد المدير
   created_at     timestamptz not null default now(),
   constraint reviews_rating_chk  check (rating between 1 and 5),
   constraint reviews_name_chk    check (char_length(btrim(name)) between 1 and 60),
@@ -34,7 +34,7 @@ create policy "Public read approved reviews"
 drop policy if exists "Public add reviews" on public.reviews;
 create policy "Public add reviews"
   on public.reviews for insert to anon, authenticated
-  with check (approved = true);
+  with check (approved = false);
 
 drop policy if exists "Admins manage reviews" on public.reviews;
 create policy "Admins manage reviews"
@@ -44,8 +44,4 @@ create policy "Admins manage reviews"
 
 -- حذف أو إخفاء تعليق مسيء: من Table Editor > reviews احذف الصف أو اجعل approved = false.
 --
--- (اختياري) اعتماد يدوي قبل النشر — فعّله فقط إن أردت مراجعة كل تعليق:
---   alter table public.reviews alter column approved set default false;
---   drop policy "Public add reviews" on public.reviews;
---   create policy "Public add reviews" on public.reviews for insert to anon, authenticated with check (approved = false);
---   ثم غيّر approved إلى true للتعليقات المقبولة من Table Editor.
+-- التقييمات الجديدة تبدأ مخفية. اعتمد التقييم من لوحة الإدارة بتغيير approved إلى true.
