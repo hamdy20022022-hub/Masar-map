@@ -176,7 +176,7 @@
     const password = String(document.getElementById('review-password')?.value || '');
     const msg = document.getElementById('review-auth-message');
     if (!msg) return;
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { msg.textContent = tr('أدخل بريدًا إلكترونيًا صحيحًا.', 'Enter a valid email address.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = tr('أدخل بريدًا إلكترونيًا صحيحًا.', 'Enter a valid email address.'); return; }
     if (password.length < 8) { msg.textContent = tr('كلمة المرور يجب ألا تقل عن 8 أحرف.', 'Password must be at least 8 characters.'); return; }
     msg.textContent = tr('جارٍ التحقق…', 'Working…');
     try {
