@@ -1,7 +1,7 @@
 /* مسار — تقييمات وتعليقات الزوار (Supabase)
-   - الزائر يضيف تقييمًا (نجوم + اسم + تعليق) من صفحة أي وجهة، فيُحفظ في جدول public.reviews ويظهر لكل الزوار.
+   - الزائر يضيف تقييمًا (نجوم + اسم + تعليق) من صفحة أي وجهة، ويظل مخفيًا حتى يراجعه المدير ويعتمده.
    - أنشئ الجدول مرة واحدة بتشغيل supabase-reviews.sql في Supabase SQL Editor.
-   - مفتاح anon/publishable المستخدم هنا آمن بفضل سياسات RLS (قراءة المعتمد فقط + إضافة للعامة).
+   - مفتاح anon/publishable المستخدم هنا آمن بفضل سياسات RLS (قراءة المعتمد فقط + إرسال تقييمات معلّقة).
    يُحمَّل هذا الملف بعد app.js: يستبدل عرض قسم «تقييم الزوار» في صفحة الوجهة ويحدّث نجوم البطاقات
    بالتقييمات الحقيقية، دون تعديل app.js. */
 (function () {
@@ -77,7 +77,7 @@
     const { error } = await sb.from('reviews').insert(row);
     if (error) { console.warn('Masar reviews insert:', error.message); throw new Error('تعذّر إرسال التقييم الآن، حاول لاحقًا.'); }
     lsSet('masar-review-ts', String(Date.now()));
-    addLocal({ id: 'local-' + Date.now(), dest: row.destination_id, name: row.name, rating: row.rating, text: row.comment, t: Date.now() });
+    // لا نعرض التقييم محليًا قبل اعتماد المدير؛ سيظهر بعد إعادة تحميل التقييمات المعتمدة.
   }
 
   /* ───────── العرض ───────── */
@@ -108,7 +108,7 @@
         return `<div style="display:flex;align-items:center;gap:10px;font-size:12px;margin:7px 0"><span style="width:50px">${n} ${tr('نجوم', 'stars')}</span><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div><span>${pct}%</span></div>`;
       }).join('')}</div></div>`
       : `<p class="muted">${tr('لا توجد آراء من الزوار بعد — كن أول من يشارك تجربته.', 'No visitor reviews yet — be the first to share your experience.')}</p>`;
-    const thanks = thanksFor === id ? `<p role="status" style="color:#1b7160;font-weight:600;margin:12px 0">${tr('شكرًا لك! تم نشر تقييمك.', 'Thank you! Your review is live.')}</p>` : '';
+    const thanks = thanksFor === id ? `<p role="status" style="color:#1b7160;font-weight:600;margin:12px 0">${tr('شكرًا لك! استلمنا تقييمك، وسيظهر بعد مراجعته واعتماده.', 'Thank you! Your review was received and will appear after moderation.')}</p>` : '';
     thanksFor = '';
     const items = list.slice(0, limit).map((r) => `<div class="review"><div class="review-head"><span class="avatar">${esc([...r.name][0] || '؟')}</span><div class="grow"><b>${esc(r.name)}</b><div class="muted" style="font-size:11px">${esc(dateOf(r.t))}</div></div>${stars(r.rating)}</div><p>${esc(r.text)}</p></div>`).join('');
     const more = list.length > limit ? `<p style="text-align:center;margin-top:18px"><button type="button" class="btn btn-outline" onclick="MasarReviews.more()">${tr('عرض المزيد', 'Show more')}</button></p>` : '';
