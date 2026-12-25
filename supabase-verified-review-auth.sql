@@ -2,6 +2,10 @@
 -- Applied to the live Supabase project; safe to re-run.
 -- Supabase Auth must have Email Confirmations enabled for sign-up.
 
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA private TO authenticated;
+
 ALTER TABLE public.reviews
   ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL;
 
