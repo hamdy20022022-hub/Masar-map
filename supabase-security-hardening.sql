@@ -100,3 +100,29 @@ DROP POLICY IF EXISTS "Public read approved reviews" ON public.reviews;
 CREATE POLICY "Public read approved reviews" ON public.reviews FOR SELECT TO anon USING (approved = true);
 DROP POLICY IF EXISTS "Public add reviews" ON public.reviews;
 CREATE POLICY "Public add reviews" ON public.reviews FOR INSERT TO anon WITH CHECK (approved = false);
+
+-- Require a real, verified Supabase Auth email for new visitor reviews.
+ALTER TABLE public.reviews
+  ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+CREATE OR REPLACE FUNCTION private.has_verified_email()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM auth.users u
+    WHERE u.id = (SELECT auth.uid()) AND u.email_confirmed_at IS NOT NULL
+  );
+$function$;
+REVOKE ALL ON FUNCTION private.has_verified_email() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.has_verified_email() TO authenticated;
+REVOKE INSERT ON TABLE public.reviews FROM anon;
+REVOKE INSERT (destination_id, name, rating, comment) ON TABLE public.reviews FROM anon;
+GRANT INSERT (user_id, destination_id, name, rating, comment) ON TABLE public.reviews TO authenticated;
+DROP POLICY IF EXISTS "Public add reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Verified users add pending reviews" ON public.reviews;
+CREATE POLICY "Verified users add pending reviews" ON public.reviews
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    user_id = (SELECT auth.uid())
+    AND approved = false
+    AND (SELECT private.has_verified_email())
+  );
