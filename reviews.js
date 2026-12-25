@@ -62,7 +62,7 @@
     } catch (e) { console.warn('Masar reviews unavailable', e); return false; }
   }
   function refreshPage() {
-    if (document.querySelector('.review-form')) return;          // لا نقاطع زائرًا يكتب تعليقه
+    if (document.querySelector('.review-form, .review-auth-form')) return;          // لا نقاطع زائرًا يكتب تعليقه
     if (typeof window.render === 'function') window.render();
   }
 
@@ -197,6 +197,7 @@
         }
         authUser = data.user;
       }
+      document.querySelector('.review-auth-form')?.remove();
       refreshPage();
     } catch (e) {
       msg.textContent = e?.message || tr('تعذر إكمال العملية. حاول مرة أخرى.', 'Could not complete the request. Please try again.');
