@@ -23,17 +23,17 @@ alter table public.reviews enable row level security;
 -- صلاحيات: الجميع يقرأ، والزائر يستطيع إدخال الأعمدة الأربعة فقط (لا يستطيع تزوير التاريخ أو حالة الاعتماد)
 revoke all on public.reviews from anon, authenticated;
 grant select on public.reviews to anon, authenticated;
-grant insert (destination_id, name, rating, comment) on public.reviews to anon, authenticated;
+grant insert (destination_id, name, rating, comment) on public.reviews to anon;
 grant update, delete on public.reviews to authenticated;   -- مقيّدة بسياسة المدير أدناه
 
 drop policy if exists "Public read approved reviews" on public.reviews;
 create policy "Public read approved reviews"
-  on public.reviews for select to anon, authenticated
+  on public.reviews for select to anon
   using (approved = true);
 
 drop policy if exists "Public add reviews" on public.reviews;
 create policy "Public add reviews"
-  on public.reviews for insert to anon, authenticated
+  on public.reviews for insert to anon
   with check (approved = false);
 
 drop policy if exists "Admins manage reviews" on public.reviews;
