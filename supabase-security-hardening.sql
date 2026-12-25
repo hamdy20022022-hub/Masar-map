@@ -126,3 +126,16 @@ CREATE POLICY "Verified users add pending reviews" ON public.reviews
     AND approved = false
     AND (SELECT private.has_verified_email())
   );
+
+DROP POLICY IF EXISTS "Admins manage reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Admins read all reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Admins update reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Admins delete reviews" ON public.reviews;
+CREATE POLICY "Admins read all reviews" ON public.reviews
+  FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
+CREATE POLICY "Admins update reviews" ON public.reviews
+  FOR UPDATE TO authenticated USING ((SELECT public.is_admin()))
+  WITH CHECK ((SELECT public.is_admin()));
+CREATE POLICY "Admins delete reviews" ON public.reviews
+  FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
+CREATE INDEX IF NOT EXISTS reviews_user_id_idx ON public.reviews (user_id);
