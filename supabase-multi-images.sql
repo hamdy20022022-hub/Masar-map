@@ -10,7 +10,7 @@ GRANT SELECT ON TABLE public.destination_images TO anon, authenticated;
 
 DROP POLICY IF EXISTS "Public read published destination images" ON public.destination_images;
 CREATE POLICY "Public read published destination images"
-ON public.destination_images FOR SELECT TO anon, authenticated
+ON public.destination_images FOR SELECT TO anon
 USING (EXISTS (
   SELECT 1 FROM public.destinations d
   WHERE d.id = destination_images.destination_id AND d.published = true
@@ -35,7 +35,7 @@ GRANT INSERT, UPDATE, DELETE ON TABLE public.site_images TO authenticated;
 
 DROP POLICY IF EXISTS "Public read active site images" ON public.site_images;
 CREATE POLICY "Public read active site images"
-ON public.site_images FOR SELECT TO anon, authenticated
+ON public.site_images FOR SELECT TO anon
 USING (active = true);
 
 DROP POLICY IF EXISTS "Admins manage site images" ON public.site_images;
@@ -59,6 +59,11 @@ DROP POLICY IF EXISTS "Admins upload masar images" ON storage.objects;
 CREATE POLICY "Admins upload masar images"
 ON storage.objects FOR INSERT TO authenticated
 WITH CHECK (bucket_id = 'masar-images' AND (SELECT public.is_admin()));
+
+DROP POLICY IF EXISTS "Admins read masar images" ON storage.objects;
+CREATE POLICY "Admins read masar images"
+ON storage.objects FOR SELECT TO authenticated
+USING (bucket_id = 'masar-images' AND (SELECT public.is_admin()));
 
 DROP POLICY IF EXISTS "Admins update masar images" ON storage.objects;
 CREATE POLICY "Admins update masar images"
