@@ -53,11 +53,18 @@ create policy "Verified users add pending reviews"
   on public.reviews for insert to authenticated
   with check (user_id = (select auth.uid()) and approved = false and (select private.has_verified_email()));
 
-drop policy if exists "Admins manage reviews" on public.reviews;
-create policy "Admins manage reviews"
-  on public.reviews for all to authenticated
-  using ((select public.is_admin()))
-  with check ((select public.is_admin()));
+DROP POLICY IF EXISTS "Admins manage reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Admins read all reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Admins update reviews" ON public.reviews;
+DROP POLICY IF EXISTS "Admins delete reviews" ON public.reviews;
+CREATE POLICY "Admins read all reviews" ON public.reviews
+  FOR SELECT TO authenticated USING ((SELECT public.is_admin()));
+CREATE POLICY "Admins update reviews" ON public.reviews
+  FOR UPDATE TO authenticated USING ((SELECT public.is_admin()))
+  WITH CHECK ((SELECT public.is_admin()));
+CREATE POLICY "Admins delete reviews" ON public.reviews
+  FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
+CREATE INDEX IF NOT EXISTS reviews_user_id_idx ON public.reviews (user_id);
 
 -- حذف أو إخفاء تعليق مسيء: من Table Editor > reviews احذف الصف أو اجعل approved = false.
 --
