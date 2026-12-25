@@ -23,6 +23,15 @@ create index if not exists reviews_destination_idx on public.reviews (destinatio
 
 alter table public.reviews enable row level security;
 
+create or replace function private.has_verified_email()
+returns boolean language sql stable security definer set search_path = ''
+as $function$
+  select exists (select 1 from auth.users u where u.id = (select auth.uid()) and u.email_confirmed_at is not null);
+$function$;
+revoke all on function private.has_verified_email() from public, anon, authenticated;
+grant execute on function private.has_verified_email() to authenticated;
+
+
 -- الصلاحيات: الزوار يقرؤون المعتمد فقط؛ التعليق للمستخدمين ذوي البريد الموثّق فقط.
 revoke all on public.reviews from anon, authenticated;
 grant select on public.reviews to anon, authenticated;
@@ -45,14 +54,6 @@ create policy "Admins manage reviews"
   on public.reviews for all to authenticated
   using ((select public.is_admin()))
   with check ((select public.is_admin()));
-
-create or replace function private.has_verified_email()
-returns boolean language sql stable security definer set search_path = ''
-as $function$
-  select exists (select 1 from auth.users u where u.id = (select auth.uid()) and u.email_confirmed_at is not null);
-$function$;
-revoke all on function private.has_verified_email() from public, anon, authenticated;
-grant execute on function private.has_verified_email() to authenticated;
 
 -- حذف أو إخفاء تعليق مسيء: من Table Editor > reviews احذف الصف أو اجعل approved = false.
 --
