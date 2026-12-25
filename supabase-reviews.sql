@@ -69,3 +69,28 @@ CREATE INDEX IF NOT EXISTS reviews_user_id_idx ON public.reviews (user_id);
 -- حذف أو إخفاء تعليق مسيء: من Table Editor > reviews احذف الصف أو اجعل approved = false.
 --
 -- التقييمات الجديدة تبدأ مخفية. اعتمد التقييم من لوحة الإدارة بتغيير approved إلى true.
+
+
+-- Server-side throttle: one review per account every 30 seconds (cannot be bypassed by clearing browser storage).
+CREATE OR REPLACE FUNCTION private.enforce_review_rate_limit()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $function$
+BEGIN
+  IF NEW.user_id IS DISTINCT FROM (SELECT auth.uid()) THEN
+    RAISE EXCEPTION 'Review owner must match the signed-in user';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.reviews r
+    WHERE r.user_id = NEW.user_id
+      AND r.created_at > now() - interval '30 seconds'
+  ) THEN
+    RAISE EXCEPTION 'Please wait before submitting another review';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.enforce_review_rate_limit() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS reviews_rate_limit_before_insert ON public.reviews;
+CREATE TRIGGER reviews_rate_limit_before_insert
+  BEFORE INSERT ON public.reviews
+  FOR EACH ROW EXECUTE FUNCTION private.enforce_review_rate_limit();
